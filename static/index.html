@@ -1,0 +1,989 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Shashka</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#f5f1e8;--fg:#222;--card:#fff;--accent:#2a7ae4;--muted:#888;--danger:#d64541;--ok:#2e9e5b;--line:#e4e0d6}
+:root.night{--bg:#0f1624;--fg:#e8ecf5;--card:#1b2436;--accent:#4f8cff;--muted:#8a94a8;--line:#2a3550}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg);min-height:100vh;padding-bottom:72px}
+main{padding:14px;max-width:480px;margin:0 auto}
+h2{margin:6px 0 12px;font-size:20px}
+h3{margin:8px 0 6px;font-size:15px}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+button{font:inherit;border:0;border-radius:10px;padding:10px 14px;background:var(--accent);color:#fff;cursor:pointer;width:100%}
+button.secondary{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+button.danger{background:var(--danger)}
+button.ok{background:var(--ok)}
+button.small{width:auto;padding:6px 10px;font-size:13px}
+button:disabled,button.locked{opacity:.45;cursor:default}
+input,select,textarea{font:inherit;width:100%;padding:10px;border-radius:10px;border:1px solid #bbb;background:var(--card);color:var(--fg);margin-bottom:8px}
+label{font-size:13px;color:var(--muted);display:block;margin-bottom:3px}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.row>.auto{flex:0 0 auto}
+.stakes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.stakes button{padding:14px 0;font-weight:600}
+.muted{color:var(--muted);font-size:13px}
+.big{font-size:28px;font-weight:700}
+.li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.li:last-child{border-bottom:0}
+.li .grow{flex:1;min-width:0}
+.li .title{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .sub{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.av{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;background:var(--line);flex:0 0 auto;position:relative}
+.av.sm{width:34px;height:34px;font-size:18px}
+.dot{position:absolute;top:-2px;right:-2px;width:12px;height:12px;border-radius:50%;background:var(--danger);border:2px solid var(--card)}
+.badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--danger);color:#fff;font-size:11px;text-align:center;margin-left:4px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);z-index:5}
+nav button{border-radius:0;background:transparent;color:var(--muted);padding:10px 0;font-size:12px;position:relative}
+nav button.on{color:var(--accent);font-weight:600}
+.toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 16px;border-radius:10px;z-index:20;max-width:90vw;text-align:center}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10;overflow:auto;padding:14px}
+.modal>.box{background:var(--bg);max-width:480px;margin:20px auto;border-radius:16px;padding:14px}
+.board{--light:#f0d9b5;--dark:#b58863;display:grid;grid-template-columns:repeat(8,1fr);width:min(94vw,440px);aspect-ratio:1;margin:8px auto;border:4px solid #5a3e2b;border-radius:4px;overflow:hidden}
+.sq{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.sq.light{background:var(--light)}
+.sq.dark{background:var(--dark)}
+.sq.sel{box-shadow:inset 0 0 0 4px #4caf50}
+.sq.target::before{content:"";position:absolute;width:26%;height:26%;border-radius:50%;background:rgba(40,160,70,.8)}
+.piece{width:76%;height:76%;border-radius:50%;position:relative;box-shadow:0 3px 5px rgba(0,0,0,.4)}
+.piece.dama::after{content:"♛";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(14px,4vw,24px);color:#d4af37;text-shadow:0 0 3px #000}
+.status{display:flex;justify-content:space-between;align-items:center;margin:6px 4px;font-size:14px;gap:8px}
+.hidden{display:none!important}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{padding:8px;font-size:13px}
+.tabs button.on{background:var(--accent)}
+.tabs button:not(.on){background:var(--card);color:var(--fg);border:1px solid var(--line)}
+.bubble{max-width:78%;padding:8px 10px;border-radius:12px;margin:4px 0;word-wrap:break-word;font-size:15px}
+.bubble.me{margin-left:auto;background:var(--accent);color:#fff;border-bottom-right-radius:4px}
+.bubble.them{background:var(--card);border-bottom-left-radius:4px}
+.bubble .meta{font-size:11px;opacity:.75;text-align:right;margin-top:3px}
+.bubble img,.bubble video{max-width:100%;border-radius:8px;display:block}
+.chatlist{max-height:55vh;overflow:auto;display:flex;flex-direction:column;padding:4px 2px}
+.stat{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.stat div{background:var(--bg);border-radius:10px;padding:8px 2px}
+.swatch{display:inline-block;width:16px;height:16px;border-radius:4px;margin-right:2px;vertical-align:middle}
+.grid-av{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.grid-av button{padding:6px 0;font-size:22px;background:var(--card);border:1px solid var(--line)}
+.grid-av button.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.hold{user-select:none;-webkit-user-select:none;touch-action:none}
+</style>
+</head>
+<body>
+<main>
+
+  <!-- Registration -->
+  <section id="scr-register" class="hidden">
+    <h2>Ro'yxatdan o'tish</h2>
+    <div class="card">
+      <label>Ism</label><input id="f-first" maxlength="40">
+      <label>Familiya</label><input id="f-last" maxlength="40">
+      <label>Nik (3-16 belgi, harf/raqam/_)</label><input id="f-nick" maxlength="16">
+      <label>Viloyat</label><select id="f-region"></select>
+      <label>Tuman / shahar</label><input id="f-district" maxlength="60">
+      <label>Tug'ilgan sana</label><input id="f-birth" type="date">
+      <label>Til</label>
+      <select id="f-lang">
+        <option value="uz">O'zbekcha</option>
+        <option value="ru">Русский</option>
+        <option value="en">English</option>
+      </select>
+      <button id="btn-register">Ro'yxatdan o'tish</button>
+    </div>
+  </section>
+
+  <!-- Home: stakes and bonus -->
+  <section id="scr-home" class="hidden">
+    <h2>Shashka</h2>
+    <div class="card">
+      <div class="muted">Olmos</div>
+      <div class="big" id="balance">0 💎</div>
+      <div class="muted" id="rank-line"></div>
+      <button id="btn-daily" style="margin-top:10px">Kunlik bonus (+10)</button>
+    </div>
+    <div class="card">
+      <h3>Stavka tanlang (olmos)</h3>
+      <div class="stakes" id="stakes"></div>
+      <p class="muted">Ikkala o'yinchi stavka qo'yadi. G'olib ikkala stavkani oladi, durang bo'lsa qaytariladi.</p>
+    </div>
+    <div class="card">
+      <h3>Do'stlarni taklif qiling</h3>
+      <p class="muted">Havolangiz orqali ro'yxatdan o'tgan do'stingiz uchun siz 15 💎 olasiz.</p>
+      <div class="row">
+        <input id="ref-link" readonly>
+        <button class="auto small" id="btn-copy-ref">Nusxa</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Searching -->
+  <section id="scr-search" class="hidden">
+    <h2>Raqib qidirilmoqda…</h2>
+    <div class="card" style="text-align:center">
+      <div class="big" id="search-stake"></div>
+      <p class="muted">Bir daqiqa ichida raqib topilmasa, boshqa stavkani tanlashingiz mumkin.</p>
+      <button class="secondary" id="btn-cancel-search">Qidiruvni to'xtatish</button>
+    </div>
+  </section>
+
+  <!-- Game -->
+  <section id="scr-game" class="hidden">
+    <div class="status">
+      <span id="opp-line"></span>
+      <span id="clock" class="muted"></span>
+    </div>
+    <div class="status"><span id="offline-line" class="muted"></span></div>
+    <div class="board" id="board"></div>
+    <div class="status">
+      <span id="turn-line"></span>
+      <button class="danger small" id="btn-resign">Taslim bo'lish</button>
+    </div>
+  </section>
+
+  <!-- Friends -->
+  <section id="scr-friends" class="hidden">
+    <h2>Do'stlar</h2>
+    <div class="card">
+      <h3>Telegram ID bo'yicha qidirish</h3>
+      <div class="row">
+        <input id="f-search-id" inputmode="numeric" placeholder="Telegram ID">
+        <button class="auto small" id="btn-friend-req">So'rov</button>
+      </div>
+    </div>
+    <div class="card hidden" id="box-incoming">
+      <h3>Kiruvchi so'rovlar</h3>
+      <div id="list-incoming"></div>
+    </div>
+    <div class="card hidden" id="box-outgoing">
+      <h3>Yuborilgan so'rovlar</h3>
+      <div id="list-outgoing"></div>
+    </div>
+    <div class="card">
+      <h3>Do'stlarim</h3>
+      <div id="list-friends"></div>
+      <div class="muted" id="friends-empty">Hali do'stlar yo'q</div>
+    </div>
+  </section>
+
+  <!-- Chat -->
+  <section id="scr-chat" class="hidden">
+    <div class="row" style="margin-bottom:8px">
+      <button class="secondary auto small" id="btn-chat-back">← Orqaga</button>
+      <div class="grow" id="chat-title" style="font-weight:600"></div>
+    </div>
+    <div class="card" style="padding:8px">
+      <div class="chatlist" id="chat-list"></div>
+    </div>
+    <div class="row">
+      <button class="auto small secondary" id="btn-attach-photo">📷</button>
+      <button class="auto small secondary" id="btn-attach-video">🎬</button>
+      <button class="auto small secondary hold" id="btn-voice">🎤</button>
+      <input id="chat-input" placeholder="Xabar yozing" maxlength="1000" style="margin:0">
+      <button class="auto small" id="btn-send">➤</button>
+    </div>
+    <input type="file" id="file-photo" accept="image/*" class="hidden">
+    <input type="file" id="file-video" accept="video/*" class="hidden">
+  </section>
+
+  <!-- Leaderboard -->
+  <section id="scr-rank" class="hidden">
+    <h2>Reyting</h2>
+    <div class="card"><div class="muted" id="my-rank"></div></div>
+    <div class="card" id="top-list"></div>
+  </section>
+
+  <!-- Shop -->
+  <section id="scr-shop" class="hidden">
+    <h2>Do'kon</h2>
+    <div class="card">
+      <div class="muted">Olmos</div>
+      <div class="big" id="shop-balance"></div>
+    </div>
+    <div class="card">
+      <h3>Avatar (bepul)</h3>
+      <div class="grid-av" id="avatars"></div>
+    </div>
+    <div class="card"><h3>Ramkalar</h3><div id="shop-frames"></div></div>
+    <div class="card"><h3>Taxta dizaynlari</h3><div id="shop-boards"></div></div>
+    <div class="card"><h3>Dona dizaynlari</h3><div id="shop-pieces"></div></div>
+    <div class="card"><h3>Profil</h3><div id="shop-profile"></div></div>
+  </section>
+
+  <!-- Settings -->
+  <section id="scr-settings" class="hidden">
+    <h2>Sozlamalar</h2>
+    <div class="card">
+      <label>Mavzu</label>
+      <select id="s-theme">
+        <option value="day">Kunduzgi</option>
+        <option value="night">Tungi</option>
+      </select>
+      <label>Til</label>
+      <select id="s-lang">
+        <option value="uz">O'zbekcha</option>
+        <option value="ru">Русский</option>
+        <option value="en">English</option>
+      </select>
+      <label>Ovoz</label>
+      <select id="s-sound">
+        <option value="1">Yoqilgan</option>
+        <option value="0">O'chirilgan</option>
+      </select>
+      <label>Profil yopiq (500 💎, do'kondan sotib olinadi)</label>
+      <select id="s-private">
+        <option value="0">Yo'q</option>
+        <option value="1">Ha</option>
+      </select>
+      <button id="btn-save-settings">Saqlash</button>
+    </div>
+  </section>
+</main>
+
+<!-- Profile modal -->
+<div class="modal hidden" id="modal-profile">
+  <div class="box" id="profile-box"></div>
+</div>
+
+<nav id="nav" class="hidden">
+  <button data-tab="home" class="on">O'yin</button>
+  <button data-tab="friends">Do'stlar<span class="badge hidden" id="nav-badge"></span></button>
+  <button data-tab="rank">Reyting</button>
+  <button data-tab="shop">Do'kon</button>
+  <button data-tab="settings">Sozlamalar</button>
+</nav>
+
+<script>
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+const INIT = tg ? tg.initData : "";
+
+const REGIONS = ["Andijon","Buxoro","Farg'ona","Jizzax","Namangan","Navoiy","Qashqadaryo",
+  "Qoraqalpog'iston Respublikasi","Samarqand","Sirdaryo","Surxondaryo","Toshkent viloyati","Xorazm","Toshkent shahri"];
+const AVATARS = ["🙂","😎","🦁","🐯","🦊","🐼","🐸","🦉","🐲","🤖","👑","🎯"];
+const FRAME_COLORS = [null,"#d4af37","#c0c0c0","#2ecc71","#e74c3c","#e67e22","#ff5722","#8bc34a","#3f51b5","#9b59b6","#ffd700"];
+const NOTICE = {
+  win: "🏆 Yutdingiz!", loss: "Yutqazdingiz", draw: "Durang",
+  timeout: "Vaqt tugadi", no_opponent: "Raqib topilmadi, boshqa stavkani tanlang",
+  resign: "Taslim bo'ldingiz", disconnect: "Ulanish uzildi, o'yin tugadi",
+  quiet_plies: "15 ta yurish urishsiz, durang", no_moves: "Yurish qolmadi",
+};
+
+const S = {
+  state: null, tab: "home", busy: false,
+  sel: null, path: [],
+  chatWith: null, chatTimer: null,
+  profileId: null,
+  recorder: null,
+  shop: null,
+};
+
+const $ = (id) => document.getElementById(id);
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function avatarEl(u, small) {
+  const a = el("div", "av" + (small ? " sm" : ""), AVATARS[u.avatar || 0] || "🙂");
+  const c = FRAME_COLORS[u.frame || u.equipped_frame || 0];
+  if (c) a.style.boxShadow = `0 0 0 3px ${c}`;
+  return a;
+}
+function ago(ts) {
+  if (!ts) return "";
+  const d = Date.now() / 1000 - ts;
+  if (d < 60) return "hozir onlayn";
+  if (d < 3600) return Math.floor(d / 60) + " daqiqa oldin";
+  if (d < 86400) return Math.floor(d / 3600) + " soat oldin";
+  if (d < 604800) return Math.floor(d / 86400) + " kun oldin";
+  return Math.floor(d / 604800) + " hafta oldin";
+}
+function fmtTime(ts) {
+  const d = new Date(ts * 1000);
+  return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+}
+
+async function api(path, opts = {}) {
+  const headers = { "X-Init-Data": INIT };
+  let body;
+  if (opts.form) {
+    body = opts.form;
+  } else if (opts.body !== undefined) {
+    headers["Content-Type"] = "application/json";
+    body = JSON.stringify(opts.body);
+  }
+  const res = await fetch(path, { method: opts.method || "GET", headers, body });
+  let data = {};
+  try { data = await res.json(); } catch (_) {}
+  if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+  return data;
+}
+
+async function mediaUrl(msgId) {
+  const res = await fetch("/api/media/" + msgId, { headers: { "X-Init-Data": INIT } });
+  if (!res.ok) throw new Error("media");
+  return URL.createObjectURL(await res.blob());
+}
+
+function toast(msg) {
+  if (!msg) return;
+  const t = el("div", "toast", msg);
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2600);
+}
+
+function notify(n) { if (n) toast(NOTICE[n.kind] || ""); }
+
+// ---- sound ----
+let audioCtx = null;
+function beep(freq, ms) {
+  if (!S.state || !S.state.me || !S.state.me.sound) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.frequency.value = freq; g.gain.value = 0.08;
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + ms / 1000);
+  } catch (_) {}
+}
+
+// ---- routing ----
+function currentScreen() {
+  const st = S.state;
+  if (!st.registered) return "register";
+  if (st.game) return "game";
+  if (st.search) return "search";
+  if (S.chatWith) return "chat";
+  return S.tab;
+}
+
+function route() {
+  const scr = currentScreen();
+  for (const s of ["register", "home", "search", "game", "friends", "chat", "rank", "shop", "settings"]) {
+    $("scr-" + s).classList.toggle("hidden", s !== scr);
+  }
+  const hideNav = !S.state.registered || scr === "game" || scr === "search" || scr === "chat";
+  $("nav").classList.toggle("hidden", hideNav);
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === S.tab));
+  const reqs = (S.state.incoming_requests || 0);
+  const badge = $("nav-badge");
+  const n = (S.state.unread || 0) + reqs;
+  badge.textContent = n;
+  badge.classList.toggle("hidden", n === 0);
+}
+
+async function refresh() {
+  if (S.busy) return;
+  try {
+    S.state = await api("/api/state");
+  } catch (e) {
+    toast(e.message);
+    return;
+  }
+  if (S.state.me) document.documentElement.classList.toggle("night", S.state.me.theme === "night");
+  notify(S.state.notice);
+  route();
+  const scr = currentScreen();
+  if (scr === "register") return;
+  if (scr === "game") return renderGame(S.state.game);
+  if (scr === "search") { $("search-stake").textContent = S.state.search.stake + " 💎"; return; }
+  if (scr === "home") return renderHome();
+  if (scr === "friends") return loadFriends();
+  if (scr === "chat") return loadChat();
+  if (scr === "rank") return loadRank();
+  if (scr === "shop") return loadShop();
+  if (scr === "settings") return fillSettings();
+}
+
+// ---- home ----
+function renderHome() {
+  const st = S.state;
+  $("balance").textContent = st.me.diamonds + " 💎";
+  $("rank-line").textContent = "Reyting o'rni: " + st.rank;
+  const btn = $("btn-daily");
+  btn.disabled = !st.daily_available;
+  btn.textContent = st.daily_available ? "Kunlik bonus (+10)" : "Kunlik bonus olingan";
+  $("ref-link").value = st.bot_username ? `https://t.me/${st.bot_username}?start=ref_${st.me.tg_id}` : "";
+
+  const box = $("stakes");
+  box.innerHTML = "";
+  for (const s of st.stakes) {
+    const b = el("button", s.unlocked ? "" : "locked", String(s.stake));
+    b.onclick = () => onStake(s);
+    box.appendChild(b);
+  }
+}
+
+function onStake(s) {
+  const lock = { 20: 200, 50: 500 }[s.stake];
+  if (!s.unlocked) return toast("Minimal olmos " + lock + " ta bo'lishi kerak");
+  if (S.state.me.diamonds < s.stake) return toast("Olmos yetarli emas");
+  queue(s.stake);
+}
+
+async function queue(stake) {
+  try { await api("/api/queue", { method: "POST", body: { stake } }); await refresh(); }
+  catch (e) { toast(e.message); }
+}
+
+// ---- game ----
+function prefixOf(path, prefix) {
+  if (path.length < prefix.length) return false;
+  return prefix.every((p, i) => path[i][0] === p[0] && path[i][1] === p[1]);
+}
+function movableFrom(g, r, c) {
+  return g.moves.some(m => m.from[0] === r && m.from[1] === c);
+}
+
+function renderGame(g) {
+  const opp = g.opponent;
+  $("opp-line").textContent = opp ? ("⚔ " + opp.nick + " (" + opp.elo + ")" + (opp.online ? " 🟢" : " ⚪")) : "";
+  $("clock").textContent = Math.max(0, Math.round(g.clock)) + " s";
+  const myTurn = g.to_move === g.color;
+  $("turn-line").textContent = myTurn ? "Sizning navbatingiz" : "Raqib yurishi kutilmoqda";
+  const oppColor = g.color === "w" ? "b" : "w";
+  $("offline-line").textContent = g.offline_color === oppColor
+    ? "Raqib uzildi. Qaytmasa, 1 daqiqadan keyin siz yutasiz" : "";
+  drawBoard(g);
+}
+
+function drawBoard(g) {
+  const board = $("board");
+  board.innerHTML = "";
+  board.style.setProperty("--light", g.board_colors[0]);
+  board.style.setProperty("--dark", g.board_colors[1]);
+  const flip = g.color === "b";
+  const myTurn = g.to_move === g.color;
+
+  const targets = new Set();
+  if (S.sel && myTurn) {
+    for (const m of g.moves) {
+      if (m.from[0] !== S.sel[0] || m.from[1] !== S.sel[1]) continue;
+      if (!prefixOf(m.path, S.path)) continue;
+      if (m.path.length > S.path.length) targets.add(m.path[S.path.length].join(","));
+    }
+  }
+
+  for (let vr = 0; vr < 8; vr++) {
+    for (let vc = 0; vc < 8; vc++) {
+      const r = flip ? 7 - vr : vr;
+      const c = flip ? 7 - vc : vc;
+      const sq = el("div", "sq " + ((r + c) % 2 === 1 ? "dark" : "light"));
+      if (S.sel && S.sel[0] === r && S.sel[1] === c) sq.classList.add("sel");
+      if (targets.has(r + "," + c)) sq.classList.add("target");
+      const piece = g.board[r][c];
+      if (piece) {
+        const isWhite = piece.toLowerCase() === "w";
+        const p = el("div", "piece" + (piece === piece.toUpperCase() ? " dama" : ""));
+        const color = isWhite ? g.piece_colors.w : g.piece_colors.b;
+        p.style.background = `radial-gradient(circle at 35% 30%, rgba(255,255,255,.45), ${color} 60%)`;
+        sq.appendChild(p);
+      }
+      sq.onclick = () => onSquare(g, r, c);
+      board.appendChild(sq);
+    }
+  }
+}
+
+function onSquare(g, r, c) {
+  if (S.busy || g.to_move !== g.color) return;
+
+  if (!S.sel) {
+    if (movableFrom(g, r, c)) { S.sel = [r, c]; S.path = []; drawBoard(g); }
+    return;
+  }
+
+  const next = [...S.path, [r, c]];
+  const matching = g.moves.filter(m =>
+    m.from[0] === S.sel[0] && m.from[1] === S.sel[1] && prefixOf(m.path, next));
+
+  if (!matching.length) {
+    if (movableFrom(g, r, c)) { S.sel = [r, c]; S.path = []; }
+    else { S.sel = null; S.path = []; }
+    drawBoard(g);
+    return;
+  }
+
+  const exact = matching.some(m => m.path.length === next.length);
+  const longer = matching.some(m => m.path.length > next.length);
+  if (exact && !longer) {
+    submitMove(S.sel, next);
+    return;
+  }
+  S.path = next;
+  drawBoard(g);
+}
+
+async function submitMove(from, path) {
+  S.busy = true;
+  try {
+    const res = await api("/api/move", { method: "POST", body: { from, path } });
+    beep(660, 60);
+    S.sel = null; S.path = [];
+    S.busy = false;
+    notify(res.notice);
+  } catch (e) {
+    toast(e.message);
+    S.sel = null; S.path = [];
+  } finally {
+    S.busy = false;
+    await refresh();
+  }
+}
+
+// ---- friends ----
+async function loadFriends() {
+  let data;
+  try { data = await api("/api/friends"); } catch (e) { return toast(e.message); }
+
+  const inc = $("list-incoming"); inc.innerHTML = "";
+  $("box-incoming").classList.toggle("hidden", data.incoming.length === 0);
+  for (const u of data.incoming) {
+    const row = el("div", "li");
+    row.appendChild(avatarEl(u, true));
+    const g = el("div", "grow");
+    g.appendChild(el("div", "title", u.nick));
+    g.appendChild(el("div", "sub", "ID: " + u.tg_id));
+    row.appendChild(g);
+    const ok = el("button", "ok small auto", "✓");
+    ok.onclick = () => friendAction("/api/friends/accept", u.tg_id);
+    const no = el("button", "danger small auto", "✕");
+    no.onclick = () => friendAction("/api/friends/reject", u.tg_id);
+    row.append(ok, no);
+    inc.appendChild(row);
+  }
+
+  const out = $("list-outgoing"); out.innerHTML = "";
+  $("box-outgoing").classList.toggle("hidden", data.outgoing.length === 0);
+  for (const u of data.outgoing) {
+    const row = el("div", "li");
+    row.appendChild(avatarEl(u, true));
+    row.appendChild(el("div", "grow", u.nick + " — kutilmoqda"));
+    out.appendChild(row);
+  }
+
+  const list = $("list-friends"); list.innerHTML = "";
+  $("friends-empty").classList.toggle("hidden", data.friends.length > 0);
+  for (const f of data.friends) {
+    const row = el("div", "li");
+    const av = avatarEl(f, true);
+    if (f.unread > 0) av.appendChild(el("span", "dot"));
+    row.appendChild(av);
+    const g = el("div", "grow");
+    g.appendChild(el("div", "title", f.nick));
+    let sub = ago(f.last_seen);
+    if (f.last) {
+      const preview = f.last.kind === "text" ? f.last.body : "[" + f.last.kind + "]";
+      sub += " · " + (f.last.from_me ? "Siz: " : "") + preview;
+    }
+    g.appendChild(el("div", "sub", sub));
+    row.appendChild(g);
+    const pf = el("button", "secondary small auto", "Profil");
+    pf.onclick = () => openProfile(f.tg_id);
+    const chat = el("button", "small auto", "💬");
+    chat.onclick = () => openChat(f.tg_id);
+    row.append(pf, chat);
+    list.appendChild(row);
+  }
+}
+
+async function friendAction(path, tgId) {
+  try {
+    await api(path, { method: "POST", body: { tg_id: tgId } });
+    toast("Bajarildi");
+    await refresh();
+    if (S.profileId) openProfile(S.profileId);
+  } catch (e) { toast(e.message); }
+}
+
+// ---- chat ----
+function openChat(tgId) {
+  S.chatWith = tgId;
+  S.tab = "friends";
+  refresh();
+}
+
+function closeChat() {
+  S.chatWith = null;
+  refresh();
+}
+
+async function loadChat() {
+  if (!S.chatWith) return;
+  let data;
+  try { data = await api("/api/chat/" + S.chatWith); }
+  catch (e) { toast(e.message); S.chatWith = null; return; }
+  $("chat-title").textContent = data.friend.nick + (data.friend.last_seen ? " · " + ago(data.friend.last_seen) : "");
+  const list = $("chat-list");
+  const atBottom = list.scrollTop + list.clientHeight >= list.scrollHeight - 40;
+  list.innerHTML = "";
+  for (const m of data.messages) {
+    const b = el("div", "bubble " + (m.from_me ? "me" : "them"));
+    if (m.kind === "text") {
+      b.appendChild(el("div", "", m.body));
+    } else {
+      const holder = el("div", "", "⏳");
+      b.appendChild(holder);
+      mediaUrl(m.id).then(url => {
+        holder.textContent = "";
+        if (m.kind === "photo") { const i = el("img"); i.src = url; holder.appendChild(i); }
+        else if (m.kind === "video") { const v = el("video"); v.src = url; v.controls = true; holder.appendChild(v); }
+        else { const a = el("audio"); a.src = url; a.controls = true; holder.appendChild(a); }
+      }).catch(() => holder.textContent = "[fayl yuklanmadi]");
+    }
+    const meta = el("div", "meta", fmtTime(m.created_at) + (m.from_me ? (m.read ? " ✓✓" : " ✓") : ""));
+    b.appendChild(meta);
+    list.appendChild(b);
+  }
+  if (atBottom) list.scrollTop = list.scrollHeight;
+}
+
+async function sendText() {
+  const input = $("chat-input");
+  const body = input.value.trim();
+  if (!body || !S.chatWith) return;
+  try {
+    await api(`/api/chat/${S.chatWith}/text`, { method: "POST", body: { body } });
+    input.value = "";
+    await loadChat();
+  } catch (e) { toast(e.message); }
+}
+
+async function sendFile(kind, file) {
+  const form = new FormData();
+  form.append("kind", kind);
+  form.append("file", file, file.name || (kind + ".bin"));
+  try {
+    await api(`/api/chat/${S.chatWith}/media`, { method: "POST", form });
+    await loadChat();
+  } catch (e) { toast(e.message); }
+}
+
+async function startVoice() {
+  if (S.recorder) return;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const rec = new MediaRecorder(stream);
+    const chunks = [];
+    rec.ondataavailable = e => chunks.push(e.data);
+    rec.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      const type = (rec.mimeType || "audio/webm").split(";")[0];
+      const blob = new Blob(chunks, { type });
+      if (blob.size > 0) sendFile("voice", new File([blob], "voice." + type.split("/")[1], { type }));
+    };
+    rec.start();
+    S.recorder = rec;
+    $("btn-voice").textContent = "⏺";
+  } catch (e) { toast("Mikrofonga ruxsat yo'q"); }
+}
+
+function stopVoice() {
+  if (!S.recorder) return;
+  S.recorder.stop();
+  S.recorder = null;
+  $("btn-voice").textContent = "🎤";
+}
+
+// ---- profile ----
+async function openProfile(tgId) {
+  S.profileId = tgId;
+  let p;
+  try { p = await api("/api/profile/" + tgId); }
+  catch (e) { S.profileId = null; return toast(e.message); }
+  const box = $("profile-box");
+  box.innerHTML = "";
+  const head = el("div", "row");
+  head.appendChild(avatarEl(p, false));
+  const info = el("div", "grow");
+  info.appendChild(el("div", "title", p.nick));
+  info.appendChild(el("div", "sub", (p.online ? "hozir onlayn" : ago(p.last_seen))));
+  head.appendChild(info);
+  const close = el("button", "secondary small auto", "✕");
+  close.onclick = () => { S.profileId = null; $("modal-profile").classList.add("hidden"); };
+  head.appendChild(close);
+  box.appendChild(head);
+
+  const stats = el("div", "row card");
+  stats.appendChild(el("div", "", "ELO " + p.elo));
+  stats.appendChild(el("div", "", p.diamonds + " 💎"));
+  box.appendChild(stats);
+
+  if (p.private) {
+    box.appendChild(el("div", "card muted", "Bu profil yopiq. Faqat avatar, ELO va olmos ko'rinadi."));
+  } else {
+    const info2 = el("div", "card");
+    info2.appendChild(el("div", "muted", "Hudud: " + p.region + " · Yosh: " + p.age));
+    const s = p.stats;
+    const grid = el("div", "stat");
+    for (const [label, val] of [["G'alaba", s.wins + "%"], ["Durang", s.draws + "%"], ["Mag'lubiyat", s.losses + "%"], ["O'yin", s.games]]) {
+      const d = el("div", ""); d.appendChild(el("div", "big", String(val))); d.appendChild(el("div", "muted", label));
+      grid.appendChild(d);
+    }
+    info2.appendChild(grid);
+    box.appendChild(info2);
+
+    if (p.history.length) {
+      const h = el("div", "card");
+      h.appendChild(el("h3", "", "O'yinlar tarixi"));
+      for (const x of p.history.slice(0, 10)) {
+        const label = { win: "G'alaba", loss: "Mag'lubiyat", draw: "Durang" }[x.outcome];
+        h.appendChild(el("div", "li", label + " · stavka " + x.stake));
+      }
+      box.appendChild(h);
+    }
+    if (p.friends.length) {
+      const f = el("div", "card");
+      f.appendChild(el("h3", "", "Do'stlari"));
+      for (const u of p.friends) {
+        const row = el("div", "li");
+        row.appendChild(avatarEl(u, true));
+        const g = el("div", "grow", u.nick);
+        row.appendChild(g);
+        const go = el("button", "secondary small auto", "Profil");
+        go.onclick = () => openProfile(u.tg_id);
+        row.appendChild(go);
+        f.appendChild(row);
+      }
+      box.appendChild(f);
+    }
+  }
+
+  const actions = el("div", "card");
+  if (p.relation === "none") {
+    const b = el("button", "", "Do'st so'rovi yuborish");
+    b.onclick = async () => { try { await api("/api/friends/request", { method: "POST", body: { tg_id: tgId } }); toast("So'rov yuborildi"); openProfile(tgId); } catch (e) { toast(e.message); } };
+    actions.appendChild(b);
+  } else if (p.relation === "out") {
+    actions.appendChild(el("div", "muted", "So'rov yuborilgan"));
+  } else if (p.relation === "in") {
+    const b = el("button", "ok", "So'rovni qabul qilish");
+    b.onclick = () => friendAction("/api/friends/accept", tgId);
+    actions.appendChild(b);
+  } else if (p.relation === "friend") {
+    const chat = el("button", "", "💬 Chat");
+    chat.onclick = () => { $("modal-profile").classList.add("hidden"); S.profileId = null; openChat(tgId); };
+    const rm = el("button", "secondary", "Do'stlikni bekor qilish");
+    rm.style.marginTop = "8px";
+    rm.onclick = () => friendAction("/api/friends/remove", tgId);
+    actions.append(chat, rm);
+  }
+  if (p.relation === "blocked") {
+    const b = el("button", "secondary", "Blokdan chiqarish");
+    b.onclick = async () => { try { await api("/api/unblock", { method: "POST", body: { tg_id: tgId } }); openProfile(tgId); } catch (e) { toast(e.message); } };
+    actions.appendChild(b);
+  } else if (p.relation !== "self") {
+    const b = el("button", "danger", "Bloklash");
+    b.style.marginTop = "8px";
+    b.onclick = async () => {
+      if (!confirm("Bloklaysizmi?")) return;
+      try { await api("/api/block", { method: "POST", body: { tg_id: tgId } }); toast("Bloklandi"); S.profileId = null; $("modal-profile").classList.add("hidden"); refresh(); }
+      catch (e) { toast(e.message); }
+    };
+    actions.appendChild(b);
+  }
+  box.appendChild(actions);
+  $("modal-profile").classList.remove("hidden");
+}
+
+// ---- rank ----
+async function loadRank() {
+  let data;
+  try { data = await api("/api/leaderboard"); } catch (e) { return toast(e.message); }
+  $("my-rank").textContent = "Sizning o'rningiz: " + data.my_rank;
+  const list = $("top-list"); list.innerHTML = "";
+  data.top.forEach((u, i) => {
+    const row = el("div", "li");
+    row.appendChild(el("div", "muted", String(i + 1)));
+    row.appendChild(avatarEl(u, true));
+    const g = el("div", "grow");
+    g.appendChild(el("div", "title", u.first_name + " " + u.last_name));
+    g.appendChild(el("div", "sub", "@" + u.nick));
+    row.appendChild(g);
+    row.appendChild(el("div", "", u.diamonds + " 💎"));
+    row.style.cursor = "pointer";
+    row.onclick = () => openProfile(u.tg_id);
+    if (u.tg_id === data.my_tg_id) row.style.fontWeight = "700";
+    list.appendChild(row);
+  });
+}
+
+// ---- shop ----
+async function loadShop() {
+  let data;
+  try { data = await api("/api/shop"); } catch (e) { return toast(e.message); }
+  S.shop = data;
+  $("shop-balance").textContent = data.diamonds + " 💎";
+
+  const av = $("avatars"); av.innerHTML = "";
+  AVATARS.forEach((emoji, i) => {
+    const b = el("button", i === data.avatar ? "on" : "", emoji);
+    b.onclick = async () => { try { await api("/api/avatar", { method: "POST", body: { avatar: i } }); await loadShop(); await refresh(); } catch (e) { toast(e.message); } };
+    av.appendChild(b);
+  });
+
+  renderShopGroup("shop-frames", data.groups.frames, "frame");
+  renderShopGroup("shop-boards", data.groups.boards, "board");
+  renderShopGroup("shop-pieces", data.groups.pieces, "piece");
+  renderShopGroup("shop-profile", data.groups.profile, "profile");
+}
+
+function renderShopGroup(containerId, items, kind) {
+  const box = $(containerId); box.innerHTML = "";
+  for (const it of items) {
+    const row = el("div", "li");
+    if (kind === "board" || kind === "piece") {
+      const sw = el("span", "swatch"); sw.style.background = it.colors[0];
+      const sw2 = el("span", "swatch"); sw2.style.background = it.colors[1];
+      row.append(sw, sw2);
+    } else if (kind === "frame") {
+      const a = el("div", "av sm", "🙂");
+      a.style.boxShadow = `0 0 0 3px ${FRAME_COLORS[it.index] || "transparent"}`;
+      row.appendChild(a);
+    } else {
+      row.appendChild(el("div", "av sm", "🔒"));
+    }
+    const g = el("div", "grow");
+    g.appendChild(el("div", "title", it.name));
+    let sub = it.price === 0 ? "Bepul" : it.price + " 💎";
+    if (it.min_elo) sub += " · ELO " + it.min_elo + " kerak";
+    g.appendChild(el("div", "sub", sub));
+    row.appendChild(g);
+
+    if (it.equipped) {
+      row.appendChild(el("span", "muted", "Kiyilgan"));
+    } else if (it.owned) {
+      if (kind === "profile") {
+        row.appendChild(el("span", "muted", "Sotib olingan"));
+      } else {
+        const b = el("button", "small auto", "Kiyish");
+        b.onclick = () => shopCall("/api/shop/equip", it.id);
+        row.appendChild(b);
+      }
+    } else {
+      const b = el("button", "small auto" + (it.locked_elo ? " locked" : ""), "Sotib olish");
+      b.onclick = () => shopCall("/api/shop/buy", it.id);
+      row.appendChild(b);
+    }
+    box.appendChild(row);
+  }
+}
+
+async function shopCall(path, id) {
+  try { await api(path, { method: "POST", body: { id } }); toast("Bajarildi"); await loadShop(); await refresh(); }
+  catch (e) { toast(e.message); }
+}
+
+// ---- settings ----
+function fillSettings() {
+  if (!S.state || !S.state.me) return;
+  const me = S.state.me;
+  $("s-theme").value = me.theme;
+  $("s-lang").value = me.lang;
+  $("s-sound").value = me.sound ? "1" : "0";
+  $("s-private").value = me.private ? "1" : "0";
+}
+
+// ---- register ----
+$("f-region").innerHTML = REGIONS.map(r => `<option>${r}</option>`).join("");
+
+$("btn-register").onclick = async () => {
+  const body = {
+    first_name: $("f-first").value, last_name: $("f-last").value, nick: $("f-nick").value,
+    region: $("f-region").value, district: $("f-district").value,
+    birth_date: $("f-birth").value, lang: $("f-lang").value,
+  };
+  try {
+    await api("/api/register", { method: "POST", body });
+    toast("Xush kelibsiz! +30 💎");
+    await refresh();
+  } catch (e) { toast(e.message); }
+};
+
+// ---- other buttons ----
+document.querySelectorAll("nav button").forEach(b => {
+  b.onclick = () => {
+    S.tab = b.dataset.tab;
+    S.chatWith = null;
+    refresh();
+  };
+});
+
+$("btn-daily").onclick = async () => {
+  try { await api("/api/daily", { method: "POST" }); toast("+10 💎"); await refresh(); }
+  catch (e) { toast(e.message); }
+};
+
+$("btn-copy-ref").onclick = async () => {
+  const v = $("ref-link").value;
+  if (!v) return;
+  try { await navigator.clipboard.writeText(v); toast("Nusxa olindi"); }
+  catch (_) { $("ref-link").select(); toast("Havolani qo'lda nusxalang"); }
+};
+
+$("btn-cancel-search").onclick = async () => {
+  try { await api("/api/queue", { method: "DELETE" }); await refresh(); }
+  catch (e) { toast(e.message); }
+};
+
+$("btn-resign").onclick = async () => {
+  if (!confirm("Taslim bo'lasizmi?")) return;
+  try {
+    const res = await api("/api/resign", { method: "POST" });
+    S.sel = null; S.path = [];
+    notify(res.notice);
+    await refresh();
+  } catch (e) { toast(e.message); }
+};
+
+$("btn-friend-req").onclick = async () => {
+  const id = Number($("f-search-id").value);
+  if (!id) return toast("Telegram ID kiriting");
+  try {
+    await api("/api/friends/request", { method: "POST", body: { tg_id: id } });
+    $("f-search-id").value = "";
+    toast("So'rov yuborildi");
+    loadFriends();
+  } catch (e) { toast(e.message); }
+};
+
+$("btn-chat-back").onclick = closeChat;
+$("btn-send").onclick = sendText;
+$("chat-input").addEventListener("keydown", e => { if (e.key === "Enter") sendText(); });
+$("btn-attach-photo").onclick = () => $("file-photo").click();
+$("btn-attach-video").onclick = () => $("file-video").click();
+$("file-photo").onchange = e => { const f = e.target.files[0]; if (f) sendFile("photo", f); e.target.value = ""; };
+$("file-video").onchange = e => { const f = e.target.files[0]; if (f) sendFile("video", f); e.target.value = ""; };
+const voice = $("btn-voice");
+voice.addEventListener("pointerdown", e => { e.preventDefault(); startVoice(); });
+voice.addEventListener("pointerup", stopVoice);
+voice.addEventListener("pointerleave", stopVoice);
+
+$("btn-save-settings").onclick = async () => {
+  try {
+    await api("/api/settings", { method: "PATCH", body: {
+      theme: $("s-theme").value,
+      lang: $("s-lang").value,
+      sound: $("s-sound").value === "1",
+      private: $("s-private").value === "1",
+    }});
+    toast("Saqlandi");
+    await refresh();
+  } catch (e) { toast(e.message); }
+};
+
+// profile modal close on backdrop
+$("modal-profile").addEventListener("click", e => {
+  if (e.target.id === "modal-profile") { S.profileId = null; $("modal-profile").classList.add("hidden"); }
+});
+
+refresh();
+setInterval(refresh, 2000);
+</script>
+</body>
+</html>

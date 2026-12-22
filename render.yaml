@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: shashka
+    runtime: python
+    plan: starter            # persistent disk needs a paid plan; free plan sleeps and has no disk
+    buildCommand: pip install -r requirements.txt
+    startCommand: python main.py
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.4
+      - key: BOT_TOKEN
+        sync: false          # set in the Render dashboard, never committed
+      - key: WEBAPP_URL
+        sync: false          # https://<service>.onrender.com, set after the first deploy
+      - key: DB_PATH
+        value: /var/data/shashka.db
+      - key: UPLOAD_DIR
+        value: /var/data/uploads
+    disk:
+      name: shashka-data
+      mountPath: /var/data
+      sizeGB: 1
