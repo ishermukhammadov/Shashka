@@ -28,6 +28,8 @@ label{font-size:13px;color:var(--accent);display:block;margin-bottom:4px;letter-
 .row>.auto{flex:0 0 auto}
 .stakes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .stakes button{padding:14px 0;font-weight:600}
+.stakes.levels{grid-template-columns:repeat(3,1fr)}
+.stakes.levels button{font-size:16px;padding:16px 0}
 .muted{color:var(--muted);font-size:13px}
 .big{font-size:28px;font-weight:700}
 .li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -119,10 +121,10 @@ nav .avi{width:26px;height:26px;border-radius:50%;background:var(--line);display
       <button id="btn-bot" class="secondary" style="margin-bottom:12px">🤖 Bot bilan o'ynash</button>
       <div id="bot-levels" class="hidden" style="margin-bottom:14px">
         <p class="muted" style="margin:0 0 8px">Olmos sarflanmaydi, reyting o'zgarmaydi.</p>
-        <div class="stakes">
-          <button class="secondary" data-level="easy">Oson</button>
-          <button class="secondary" data-level="medium">O'rta</button>
-          <button class="secondary" data-level="hard">Qiyin</button>
+        <div class="stakes levels">
+          <button data-level="easy">Oson</button>
+          <button data-level="medium">O'rta</button>
+          <button data-level="hard">Qiyin</button>
         </div>
       </div>
       <div id="stake-box" class="hidden">
