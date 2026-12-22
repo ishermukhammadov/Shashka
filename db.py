@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS users (
     district TEXT NOT NULL,
     birth_date TEXT NOT NULL,
     lang TEXT NOT NULL DEFAULT 'uz',
-    theme TEXT NOT NULL DEFAULT 'day',
+    theme TEXT NOT NULL DEFAULT 'night',
     sound INTEGER NOT NULL DEFAULT 1,
     private INTEGER NOT NULL DEFAULT 0,
     elo INTEGER NOT NULL DEFAULT 1200,

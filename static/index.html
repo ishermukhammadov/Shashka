@@ -6,22 +6,23 @@
 <title>Shashka</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--bg:#f5f1e8;--fg:#222;--card:#fff;--accent:#2a7ae4;--muted:#888;--danger:#d64541;--ok:#2e9e5b;--line:#e4e0d6}
-:root.night{--bg:#0f1624;--fg:#e8ecf5;--card:#1b2436;--accent:#4f8cff;--muted:#8a94a8;--line:#2a3550}
+:root{--bg:#0a0a0b;--fg:#f3e3b0;--card:#141317;--accent:#d4af37;--muted:#9c8c5c;--danger:#c0392b;--ok:#2e9e5b;--line:#2d2716;--btn-fg:#140f03;--grad:linear-gradient(135deg,#f7dc83,#c99a2e 60%,#8a6418);--field:#0f0e11;--field-line:#6b5a2a}
+:root.day{--bg:#f7f1e3;--fg:#1b1407;--card:#ffffff;--accent:#b8860b;--muted:#7a6a45;--line:#e6dcc4;--btn-fg:#ffffff;--grad:linear-gradient(135deg,#d4a72c,#9a6f12);--field:#fffdf6;--field-line:#cdb97a}
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg);min-height:100vh;padding-bottom:96px}
 main{padding:14px;max-width:480px;margin:0 auto}
-h2{margin:6px 0 12px;font-size:20px}
+h2{margin:8px 0 14px;font-size:22px;color:var(--accent);letter-spacing:.5px}
 h3{margin:8px 0 6px;font-size:15px}
-.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-button{font:inherit;border:0;border-radius:10px;padding:10px 14px;background:var(--accent);color:#fff;cursor:pointer;width:100%}
-button.secondary{background:transparent;color:var(--accent);border:1px solid var(--accent)}
-button.danger{background:var(--danger)}
-button.ok{background:var(--ok)}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px;border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.35)}
+button{font:inherit;border:0;border-radius:12px;padding:11px 14px;background:var(--grad);color:var(--btn-fg);font-weight:600;cursor:pointer;width:100%;box-shadow:0 4px 14px rgba(212,175,55,.22)}
+button.secondary{background:transparent;color:var(--accent);border:1px solid var(--accent);box-shadow:none}
+button.danger{background:var(--danger);color:#fff;box-shadow:none}
+button.ok{background:var(--ok);color:#fff;box-shadow:none}
 button.small{width:auto;padding:6px 10px;font-size:13px}
 button:disabled,button.locked{opacity:.45;cursor:default}
-input,select,textarea{font:inherit;width:100%;padding:10px;border-radius:10px;border:1px solid #bbb;background:var(--card);color:var(--fg);margin-bottom:8px}
-label{font-size:13px;color:var(--muted);display:block;margin-bottom:3px}
+input,select,textarea{font:inherit;width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--field-line);background:var(--field);color:var(--fg);margin-bottom:10px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(212,175,55,.18)}
+label{font-size:13px;color:var(--accent);display:block;margin-bottom:4px;letter-spacing:.3px}
 .row{display:flex;gap:8px;align-items:center}
 .row>*{flex:1}
 .row>.auto{flex:0 0 auto}
@@ -56,7 +57,7 @@ label{font-size:13px;color:var(--muted);display:block;margin-bottom:3px}
 .tabs button.on{background:var(--accent)}
 .tabs button:not(.on){background:var(--card);color:var(--fg);border:1px solid var(--line)}
 .bubble{max-width:78%;padding:8px 10px;border-radius:12px;margin:4px 0;word-wrap:break-word;font-size:15px}
-.bubble.me{margin-left:auto;background:var(--accent);color:#fff;border-bottom-right-radius:4px}
+.bubble.me{margin-left:auto;background:var(--grad);color:var(--btn-fg);border-bottom-right-radius:4px}
 .bubble.them{background:var(--card);border-bottom-left-radius:4px}
 .bubble .meta{font-size:11px;opacity:.75;text-align:right;margin-top:3px}
 .bubble img,.bubble video{max-width:100%;border-radius:8px;display:block}
@@ -224,8 +225,8 @@ nav .avi{width:26px;height:26px;border-radius:50%;background:var(--line);display
     <div class="card">
       <label>Mavzu</label>
       <select id="s-theme">
-        <option value="day">Kunduzgi</option>
-        <option value="night">Tungi</option>
+        <option value="night">Qora-oltin</option>
+        <option value="day">Yorug'</option>
       </select>
       <label>Til</label>
       <select id="s-lang">
@@ -392,7 +393,7 @@ async function refresh() {
     return;
   }
   if (S.state.me) {
-    document.documentElement.classList.toggle("night", S.state.me.theme === "night");
+    document.documentElement.classList.toggle("day", S.state.me.theme === "day");
     $("nav-avi").textContent = AVATARS[S.state.me.avatar] || "🙂";
   }
   notify(S.state.notice);
