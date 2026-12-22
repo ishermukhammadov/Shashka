@@ -168,7 +168,9 @@ def game_view(g, tg_id):
             "b": shop.palette("piece", b_user["equipped_piece"])[1],
         },
         "opponent": {
-            "tg_id": opp_id, "nick": opp["nick"], "elo": opp["elo"], "avatar": opp["avatar"],
+            "tg_id": opp_id,
+            "nick": botai.BY_ID[opp_id][1]["title"] if opp_id in botai.BY_ID else opp["nick"],
+            "elo": opp["elo"], "avatar": opp["avatar"],
             "frame": opp["equipped_frame"],
             "online": opp_id in botai.BY_ID or now() - opp_seen <= DISCONNECT_AFTER,
         } if opp else None,
