@@ -106,6 +106,7 @@ nav button.on{color:var(--accent);font-weight:600}
       <button id="btn-daily" style="margin-top:10px">Kunlik bonus (+10)</button>
     </div>
     <div class="card">
+      <button id="btn-play" style="font-size:18px;padding:16px;margin-bottom:12px">▶ O'ynash</button>
       <h3>Stavka tanlang (olmos)</h3>
       <div class="stakes" id="stakes"></div>
       <p class="muted">Ikkala o'yinchi stavka qo'yadi. G'olib ikkala stavkani oladi, durang bo'lsa qaytariladi.</p>
@@ -253,6 +254,7 @@ nav button.on{color:var(--accent);font-weight:600}
   <button data-tab="friends">Do'stlar<span class="badge hidden" id="nav-badge"></span></button>
   <button data-tab="rank">Reyting</button>
   <button data-tab="shop">Do'kon</button>
+  <button data-tab="profile">Profil</button>
   <button data-tab="settings">Sozlamalar</button>
 </nav>
 
@@ -908,11 +910,21 @@ $("btn-register").onclick = async () => {
 // ---- other buttons ----
 document.querySelectorAll("nav button").forEach(b => {
   b.onclick = () => {
+    if (b.dataset.tab === "profile") {
+      if (S.state && S.state.me) openProfile(S.state.me.tg_id);
+      return;
+    }
     S.tab = b.dataset.tab;
     S.chatWith = null;
     refresh();
   };
 });
+
+$("btn-play").onclick = () => {
+  const s1 = S.state.stakes.find(x => x.stake === 1);
+  if (S.state.me.diamonds < 1) return toast("Olmos yetarli emas. Kunlik bonus oling yoki do'st taklif qiling");
+  queue(1);
+};
 
 $("btn-daily").onclick = async () => {
   try { await api("/api/daily", { method: "POST" }); toast("+10 💎"); await refresh(); }
