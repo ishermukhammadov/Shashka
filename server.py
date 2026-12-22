@@ -1,4 +1,5 @@
 """HTTP API and static hosting for the Mini App."""
+import asyncio
 import hashlib
 import hmac
 import json
@@ -14,6 +15,7 @@ from zoneinfo import ZoneInfo
 
 from aiohttp import web
 
+import botai
 import db
 import game
 import shop
@@ -51,6 +53,19 @@ COLOR_OF_FIELD = {"w": "seen_white", "b": "seen_black"}
 
 def now():
     return time.time()
+
+
+BOT_DELAY = 1.2          # bot yurishidan oldin kutish (sekund), real ko'rinishi uchun
+_bot_locks = {}
+
+
+def bot_color(g):
+    """Rang, agar o'yinda bot bo'lsa; aks holda None."""
+    if g["white"] in botai.BY_ID:
+        return game.WHITE
+    if g["black"] in botai.BY_ID:
+        return game.BLACK
+    return None
 
 
 def today_str():
@@ -154,7 +169,8 @@ def game_view(g, tg_id):
         },
         "opponent": {
             "tg_id": opp_id, "nick": opp["nick"], "elo": opp["elo"], "avatar": opp["avatar"],
-            "frame": opp["equipped_frame"], "online": now() - opp_seen <= DISCONNECT_AFTER,
+            "frame": opp["equipped_frame"],
+            "online": opp_id in botai.BY_ID or now() - opp_seen <= DISCONNECT_AFTER,
         } if opp else None,
         "offline_color": g["offline_color"],
     }
@@ -172,6 +188,11 @@ def result_notice(g, tg_id, reason):
 
 def settle(g, winner, reason):
     """Finish a game: pay out olmos, update ELO, store result. Returns the updated row."""
+    if bot_color(g) is not None:
+        # Bot o'yinida olmos ham, reyting ham o'zgarmaydi
+        uw, ub = db.get_user(g["white"]), db.get_user(g["black"])
+        db.finish_game(g["id"], winner or "draw", reason, uw["elo"], ub["elo"])
+        return db.get_game(g["id"])
     stake = g["stake"]
     if winner is None:
         db.add_olmos(g["white"], stake)
@@ -196,6 +217,8 @@ def settle(g, winner, reason):
 def check_move_timeout(g):
     if g["status"] != "active" or now() - g["last_move_at"] <= MOVE_TIMEOUT:
         return g
+    if bot_color(g) == g["to_move"]:
+        return g  # bot o'z navbatida vaqt bilan cheklanmaydi
     return settle(g, game.opponent(g["to_move"]), "timeout")
 
 
@@ -215,6 +238,34 @@ def check_presence(g, tg_id):
     elif g["offline_color"] is None and now() - opp_seen > DISCONNECT_AFTER:
         db.set_offline(g["id"], opp_color, opp_seen)
     return db.get_game(g["id"])
+
+
+async def bot_turn(g):
+    """Agar navbat botda bo'lsa, botning yurishini bajaradi. Yangi holatni qaytaradi."""
+    color = bot_color(g)
+    if color is None:
+        return g
+    lock = _bot_locks.setdefault(g["id"], asyncio.Lock())
+    async with lock:
+        g = db.get_game(g["id"])
+        if g["status"] != "active" or g["to_move"] != color or now() - g["last_move_at"] < BOT_DELAY:
+            return g
+        board = json.loads(g["board"])
+        bot_id = g["white"] if color == game.WHITE else g["black"]
+        level = botai.BY_ID[bot_id][0]
+        m = await asyncio.to_thread(botai.choose_move, board, color, level)
+        if m is None:
+            return settle(g, game.opponent(color), "no_moves")
+        new_board = game.apply_move(board, m)
+        quiet = 0 if m["captured"] else g["quiet_plies"] + 1
+        nxt = game.opponent(color)
+        if quiet >= QUIET_LIMIT:
+            return settle(g, None, "quiet_plies")
+        winner = game.outcome(new_board, nxt)
+        if winner:
+            return settle(g, winner, "no_moves")
+        db.save_game(g["id"], new_board, nxt, quiet, now())
+        return db.get_game(g["id"])
 
 
 def try_match(tg_id, stake):
@@ -277,8 +328,9 @@ async def get_state(request):
     g = db.active_game(tg)
     if g:
         was_active = g["status"] == "active"
+        g = await bot_turn(g)
         g = check_move_timeout(g)
-        if g["status"] == "active":
+        if g["status"] == "active" and bot_color(g) is None:
             g = check_presence(g, tg)
         if was_active and g["status"] == "finished":
             out["notice"] = result_notice(g, tg, g["reason"])
@@ -367,6 +419,27 @@ async def join_queue(request):
         return err(f"Minimal olmos {STAKE_LOCK[stake]} ta bo'lishi kerak", 403)
     db.join_queue(tg, stake, now())
     try_match(tg, stake)
+    return web.json_response({"ok": True})
+
+
+async def start_bot_game(request):
+    tg = request["tg"]["id"]
+    u = db.get_user(tg)
+    if not u:
+        return err("Avval ro'yxatdan o'ting", 403)
+    try:
+        level = (await request.json())["level"]
+    except (KeyError, TypeError, ValueError):
+        return err("Daraja noto'g'ri", 400)
+    if level not in botai.LEVELS:
+        return err("Daraja noto'g'ri", 400)
+    if db.active_game(tg):
+        return err("Sizda faol o'yin bor", 409)
+    db.leave_queue(tg)
+    bot_id = botai.LEVELS[level]["id"]
+    my_color = random.choice([game.WHITE, game.BLACK])
+    white, black = (tg, bot_id) if my_color == game.WHITE else (bot_id, tg)
+    db.create_game(white, black, 0, game.initial_board(), game.WHITE, now())
     return web.json_response({"ok": True})
 
 
@@ -813,6 +886,7 @@ async def index(request):
 
 def make_app(bot_token, bot=None, bot_username=""):
     db.init_db()
+    db.ensure_bots([(v["id"], v["nick"], v["elo"]) for v in botai.LEVELS.values()])
     app = web.Application(middlewares=[auth_middleware], client_max_size=MAX_UPLOAD + 1024 * 1024)
     app["bot_token"] = bot_token
     app["bot"] = bot
@@ -823,6 +897,7 @@ def make_app(bot_token, bot=None, bot_username=""):
     r.add_post("/api/register", register)
     r.add_post("/api/daily", daily)
     r.add_post("/api/queue", join_queue)
+    r.add_post("/api/bot", start_bot_game)
     r.add_delete("/api/queue", leave_queue)
     r.add_post("/api/move", move)
     r.add_post("/api/resign", resign)

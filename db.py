@@ -114,6 +114,16 @@ def _write(sql, args=()):
 
 # ---- users ---------------------------------------------------------------
 
+def ensure_bots(bots):
+    """Botlarni foydalanuvchi jadvaliga qo'shadi (bor bo'lsa tegmaydi). bots: (tg_id, nick, elo)."""
+    for tg_id, nick, elo in bots:
+        _write(
+            "INSERT OR IGNORE INTO users (tg_id, first_name, last_name, nick, region, district, "
+            "birth_date, lang, diamonds, elo, last_seen, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+            (tg_id, "Bot", "", nick, "Bot", "Bot", "", "uz", 0, elo, 0, 0),
+        )
+
+
 def get_user(tg_id):
     return _one("SELECT * FROM users WHERE tg_id = ?", (tg_id,))
 
@@ -168,7 +178,7 @@ def rank(tg_id):
 def leaderboard(limit=100):
     return _all(
         "SELECT tg_id, first_name, last_name, nick, diamonds, avatar, equipped_frame FROM users "
-        "ORDER BY diamonds DESC, tg_id LIMIT ?",
+        "WHERE tg_id > 0 ORDER BY diamonds DESC, tg_id LIMIT ?",
         (limit,),
     )
 
