@@ -52,6 +52,7 @@ label{font-size:13px;color:var(--accent);display:block;margin-bottom:4px;letter-
 .piece.dama::after{content:"♛";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(14px,4vw,24px);color:#d4af37;text-shadow:0 0 3px #000}
 .status{display:flex;justify-content:space-between;align-items:center;margin:6px 4px;font-size:14px;gap:8px}
 .hidden{display:none!important}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 .tabs{display:flex;gap:6px;margin-bottom:10px}
 .tabs button{padding:8px;font-size:13px}
 .tabs button.on{background:var(--accent)}
@@ -79,6 +80,7 @@ nav .avi{width:26px;height:26px;border-radius:50%;background:var(--line);display
 </style>
 </head>
 <body>
+<canvas id="snow" class="hidden" aria-hidden="true"></canvas>
 <main>
 
   <!-- Registration -->
@@ -466,6 +468,57 @@ function countPieces(board) {
   return n;
 }
 
+// ---- qor (bayram kayfiyati) ----
+// Faqat asosiy ekranlarda; o'yin paytida o'chiriladi.
+const snowCv = $("snow");
+const sctx = snowCv.getContext("2d");
+let flakes = [], snowRaf = null;
+const reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function resizeSnow() {
+  snowCv.width = window.innerWidth;
+  snowCv.height = window.innerHeight;
+}
+function newFlake(anywhere) {
+  return {
+    x: Math.random() * snowCv.width,
+    y: anywhere ? Math.random() * snowCv.height : -8,
+    r: 1 + Math.random() * 2.2,
+    v: 0.18 + Math.random() * 0.35,       // juda sekin tushadi
+    drift: Math.random() * Math.PI * 2,
+    sway: 0.2 + Math.random() * 0.4,
+  };
+}
+function snowFrame() {
+  sctx.clearRect(0, 0, snowCv.width, snowCv.height);
+  sctx.fillStyle = "rgba(255,246,214,0.75)";
+  for (const f of flakes) {
+    f.y += f.v;
+    f.drift += 0.008;
+    f.x += Math.sin(f.drift) * f.sway * 0.4;
+    if (f.y > snowCv.height + 8) { Object.assign(f, newFlake(false)); }
+    sctx.beginPath();
+    sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+    sctx.fill();
+  }
+  snowRaf = requestAnimationFrame(snowFrame);
+}
+function updateSnow() {
+  const want = !reduceMotion && S.state && S.state.registered && currentScreen() !== "game";
+  if (want && !snowRaf) {
+    resizeSnow();
+    flakes = Array.from({ length: 40 }, () => newFlake(true));
+    snowCv.classList.remove("hidden");
+    snowRaf = requestAnimationFrame(snowFrame);
+  } else if (!want && snowRaf) {
+    cancelAnimationFrame(snowRaf);
+    snowRaf = null;
+    sctx.clearRect(0, 0, snowCv.width, snowCv.height);
+    snowCv.classList.add("hidden");
+  }
+}
+window.addEventListener("resize", () => { if (snowRaf) resizeSnow(); });
+
 // ---- routing ----
 function currentScreen() {
   const st = S.state;
@@ -518,6 +571,7 @@ async function refresh() {
   S.prevGame = S.state.game ? { board_n: countPieces(S.state.game.board), to_move: S.state.game.to_move, color: S.state.game.color } : null;
   route();
   updateMusic();
+  updateSnow();
   const scr = currentScreen();
   if (scr === "register") return;
   if (scr === "game") return renderGame(S.state.game);
