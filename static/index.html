@@ -89,7 +89,9 @@ nav .avi{width:26px;height:26px;border-radius:50%;background:var(--line);display
       <label>Familiya</label><input id="f-last" maxlength="40">
       <label>Nik (3-16 belgi, harf/raqam/_)</label><input id="f-nick" maxlength="16">
       <label>Viloyat</label><select id="f-region"></select>
-      <label>Tuman / shahar</label><input id="f-district" maxlength="60">
+      <label>Tuman / shahar</label>
+      <select id="f-district"></select>
+      <input id="f-district-other" maxlength="60" placeholder="Tuman nomini yozing" class="hidden">
       <label>Tug'ilgan sana</label><input id="f-birth" type="date">
       <label>Til</label>
       <select id="f-lang">
@@ -268,6 +270,8 @@ const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
 const INIT = tg ? tg.initData : "";
 
+const DISTRICTS = {"Andijon": ["Andijon shahri", "Andijon tumani", "Asaka", "Baliqchi", "Bo'z", "Buloqboshi", "Izboskan", "Jalaquduq", "Marhamat", "Oltinko'l", "Paxtaobod", "Qo'rg'ontepa", "Shahrixon", "Ulug'nor", "Xo'jaobod", "Xonobod"], "Buxoro": ["Buxoro shahri", "Buxoro tumani", "G'ijduvon", "Jondor", "Kogon", "Kogon shahri", "Olot", "Peshku", "Qorako'l", "Qorovulbozor", "Romitan", "Shofirkon", "Vobkent"], "Farg'ona": ["Farg'ona shahri", "Farg'ona tumani", "Beshariq", "Bag'dod", "Buvayda", "Dang'ara", "Furqat", "O'zbekiston tumani", "Oltiariq", "Qo'qon shahri", "Qo'shtepa", "Quva", "Quvasoy shahri", "Rishton", "Toshloq", "Uchko'prik", "Yozyovon", "Marg'ilon shahri"], "Jizzax": ["Jizzax shahri", "Arnasoy", "Baxmal", "Do'stlik", "Forish", "G'allaorol", "Mirzacho'l", "Paxtakor", "Sharof Rashidov", "Yangiobod", "Zafarobod", "Zarbdor", "Zomin"], "Xorazm": ["Urganch shahri", "Xiva shahri", "Bog'ot", "Gurlan", "Hazorasp", "Qo'shko'pir", "Shovot", "Tuproqqal'a", "Xonqa", "Xazorasp", "Yangiariq", "Yangibozor"], "Namangan": ["Namangan shahri", "Namangan tumani", "Chortoq", "Chust", "Kosonsoy", "Mingbuloq", "Norin", "Pop", "To'raqo'rg'on", "Uchqo'rg'on", "Uychi", "Yangiqo'rg'on"], "Navoiy": ["Navoiy shahri", "Zarafshon shahri", "Karmana", "Konimex", "Navbahor", "Nurota", "Qiziltepa", "Tomdi", "Uchquduq", "Xatirchi"], "Qashqadaryo": ["Qarshi shahri", "Chiroqchi", "Dehqonobod", "G'uzor", "Kasbi", "Kitob", "Koson", "Mirishkor", "Muborak", "Nishon", "Qamashi", "Shahrisabz", "Yakkabog'", "Ko'kdala"], "Samarqand": ["Samarqand shahri", "Bulung'ur", "Ishtixon", "Jomboy", "Kattaqo'rg'on shahri", "Narpay", "Nurobod", "Oqdaryo", "Paxtachi", "Pastdarg'om", "Payariq", "Qo'shrabot", "Samarqand tumani", "Toyloq", "Urgut"], "Sirdaryo": ["Guliston shahri", "Boyovut", "Mirzaobod", "Oqoltin", "Sardoba", "Sayxunobod", "Sirdaryo tumani", "Shirin shahri", "Xovos", "Yangiyer shahri"], "Surxondaryo": ["Termiz shahri", "Angor", "Bandixon", "Boysun", "Denov", "Jarqo'rg'on", "Muzrabot", "Oltinsoy", "Qiziriq", "Qumqo'rg'on", "Sariosiyo", "Sherobod", "Sho'rchi", "Uzun"], "Toshkent viloyati": ["Angren shahri", "Bekobod shahri", "Bo'ka", "Bo'stonliq", "Chinoz", "Nurafshon shahri", "Ohangaron", "Olmaliq shahri", "Oqqo'rg'on", "Parkent", "Piskent", "Qibray", "Quyichirchiq", "Yangiyo'l", "Yuqorichirchiq", "Zangiota"], "Qoraqalpog'iston Respublikasi": ["Nukus shahri", "Amudaryo", "Beruniy", "Bo'zatov", "Chimboy", "Ellikqal'a", "Kegeyli", "Qanliko'l", "Qo'ng'irot", "Mo'ynoq", "Nukus tumani", "Shumanay", "Taxtako'pir", "To'rtko'l", "Xo'jayli"], "Toshkent shahri": ["Bektemir", "Chilonzor", "Mirobod", "Mirzo Ulug'bek", "Olmazor", "Sergeli", "Shayxontohur", "Uchtepa", "Yakkasaroy", "Yunusobod"]};
+const OTHER = "__other__";
 const REGIONS = ["Andijon","Buxoro","Farg'ona","Jizzax","Namangan","Navoiy","Qashqadaryo",
   "Qoraqalpog'iston Respublikasi","Samarqand","Sirdaryo","Surxondaryo","Toshkent viloyati","Xorazm","Toshkent shahri"];
 const AVATARS = ["🙂","😎","🦁","🐯","🦊","🐼","🐸","🦉","🐲","🤖","👑","🎯"];
@@ -902,10 +906,27 @@ function fillSettings() {
 // ---- register ----
 $("f-region").innerHTML = REGIONS.map(r => `<option>${r}</option>`).join("");
 
+function fillDistricts() {
+  const list = DISTRICTS[$("f-region").value] || [];
+  const sel = $("f-district");
+  sel.innerHTML = "";
+  for (const d of list) sel.appendChild(new Option(d, d));
+  sel.appendChild(new Option("Boshqa (yozib kiriting)", OTHER));
+  toggleOther();
+}
+function toggleOther() {
+  const isOther = $("f-district").value === OTHER || !DISTRICTS[$("f-region").value];
+  $("f-district-other").classList.toggle("hidden", !isOther);
+}
+$("f-region").addEventListener("change", fillDistricts);
+$("f-district").addEventListener("change", toggleOther);
+fillDistricts();
+
 $("btn-register").onclick = async () => {
   const body = {
     first_name: $("f-first").value, last_name: $("f-last").value, nick: $("f-nick").value,
-    region: $("f-region").value, district: $("f-district").value,
+    region: $("f-region").value,
+    district: ($("f-district").value === OTHER || !DISTRICTS[$("f-region").value]) ? $("f-district-other").value.trim() : $("f-district").value,
     birth_date: $("f-birth").value, lang: $("f-lang").value,
   };
   try {
