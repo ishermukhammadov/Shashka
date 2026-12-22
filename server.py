@@ -4,6 +4,7 @@ import hashlib
 import hmac
 import json
 import logging
+import mimetypes
 import os
 import random
 import re
@@ -57,6 +58,18 @@ def now():
 
 BOT_DELAY = 1.2          # bot yurishidan oldin kutish (sekund), real ko'rinishi uchun
 _bot_locks = {}
+
+
+MAX_AVATAR = 5 * 1024 * 1024
+AVATAR_DIR = os.path.join(UPLOAD_DIR, "avatars")
+
+
+def photo_of(u):
+    """Profil rasmining versiyasi (keshni yangilash uchun) yoki None."""
+    p = u["avatar_path"] if "avatar_path" in u.keys() else None
+    if not p or not os.path.exists(p):
+        return None
+    return os.path.basename(p).split(".")[0]
 
 
 def bot_color(g):
@@ -114,14 +127,14 @@ def public(u):
         "tg_id": u["tg_id"], "nick": u["nick"], "first_name": u["first_name"],
         "last_name": u["last_name"], "elo": u["elo"], "diamonds": u["diamonds"],
         "lang": u["lang"], "theme": u["theme"], "sound": bool(u["sound"]),
-        "private": bool(u["private"]), "avatar": u["avatar"],
+        "private": bool(u["private"]), "avatar": u["avatar"], "photo": photo_of(u),
         "equipped_frame": u["equipped_frame"], "equipped_board": u["equipped_board"],
         "equipped_piece": u["equipped_piece"],
     }
 
 
 def short_user(u):
-    return {"tg_id": u["tg_id"], "nick": u["nick"], "avatar": u["avatar"],
+    return {"tg_id": u["tg_id"], "nick": u["nick"], "avatar": u["avatar"], "photo": photo_of(u),
             "frame": u["equipped_frame"], "elo": u["elo"], "last_seen": u["last_seen"]}
 
 
@@ -170,7 +183,7 @@ def game_view(g, tg_id):
         "opponent": {
             "tg_id": opp_id,
             "nick": botai.BY_ID[opp_id][1]["title"] if opp_id in botai.BY_ID else opp["nick"],
-            "elo": opp["elo"], "avatar": opp["avatar"],
+            "elo": opp["elo"], "avatar": opp["avatar"], "photo": photo_of(opp),
             "frame": opp["equipped_frame"],
             "online": opp_id in botai.BY_ID or now() - opp_seen <= DISCONNECT_AFTER,
         } if opp else None,
@@ -505,7 +518,12 @@ async def resign(request):
 
 async def leaderboard(request):
     tg = request["tg"]["id"]
-    return web.json_response({"top": db.leaderboard(100), "my_rank": db.rank(tg), "my_tg_id": tg})
+    top = []
+    for r in db.leaderboard(100):
+        r["photo"] = photo_of(r)
+        r.pop("avatar_path", None)
+        top.append(r)
+    return web.json_response({"top": top, "my_rank": db.rank(tg), "my_tg_id": tg})
 
 
 # ---- settings, avatar, shop ----------------------------------------------
@@ -547,6 +565,64 @@ async def set_avatar(request):
         return err("Noto'g'ri avatar", 400)
     db.update_user(tg, avatar=idx)
     return web.json_response({"ok": True})
+
+
+async def upload_avatar(request):
+    tg = request["tg"]["id"]
+    u = db.get_user(tg)
+    if not u:
+        return err("Avval ro'yxatdan o'ting", 403)
+    reader = await request.multipart()
+    saved = None
+    async for part in reader:
+        if part.name != "file":
+            continue
+        mime = part.headers.get("Content-Type", "")
+        if not mime.startswith("image/"):
+            return err("Faqat rasm yuklash mumkin", 400)
+        os.makedirs(AVATAR_DIR, exist_ok=True)
+        ext = mimetypes.guess_extension(mime) or ".img"
+        path = os.path.join(AVATAR_DIR, uuid.uuid4().hex + ext)
+        size = 0
+        with open(path, "wb") as f:
+            while True:
+                chunk = await part.read_chunk()
+                if not chunk:
+                    break
+                size += len(chunk)
+                if size > MAX_AVATAR:
+                    f.close()
+                    os.remove(path)
+                    return err("Rasm juda katta (5 MB gacha)", 413)
+                f.write(chunk)
+        saved = path
+    if not saved:
+        return err("Fayl yuborilmadi", 400)
+    old = u["avatar_path"]
+    db.update_user(tg, avatar_path=saved)
+    if old and os.path.exists(old):
+        os.remove(old)
+    return web.json_response({"ok": True})
+
+
+async def delete_avatar(request):
+    tg = request["tg"]["id"]
+    u = db.get_user(tg)
+    if not u:
+        return err("Avval ro'yxatdan o'ting", 403)
+    if u["avatar_path"] and os.path.exists(u["avatar_path"]):
+        os.remove(u["avatar_path"])
+    db.update_user(tg, avatar_path=None)
+    return web.json_response({"ok": True})
+
+
+async def get_avatar(request):
+    if not db.get_user(request["tg"]["id"]):
+        return err("Avval ro'yxatdan o'ting", 403)
+    u = db.get_user(int(request.match_info["tg_id"]))
+    if not u or not photo_of(u):
+        return err("Rasm topilmadi", 404)
+    return web.FileResponse(u["avatar_path"], headers={"Cache-Control": "private, max-age=3600"})
 
 
 async def shop_catalog(request):
@@ -759,7 +835,7 @@ async def profile(request):
     relation = "self" if target_id == tg else (db.rel(tg, target_id) or "none")
     is_private = bool(u["private"]) and target_id != tg
     out = {
-        "tg_id": target_id, "nick": u["nick"], "avatar": u["avatar"], "frame": u["equipped_frame"],
+        "tg_id": target_id, "nick": u["nick"], "avatar": u["avatar"], "photo": photo_of(u), "frame": u["equipped_frame"],
         "elo": u["elo"], "diamonds": u["diamonds"], "private": bool(u["private"]),
         "relation": relation, "online": now() - u["last_seen"] <= ONLINE_WINDOW,
         "last_seen": u["last_seen"],
@@ -906,6 +982,9 @@ def make_app(bot_token, bot=None, bot_username=""):
     r.add_get("/api/leaderboard", leaderboard)
     r.add_patch("/api/settings", settings)
     r.add_post("/api/avatar", set_avatar)
+    r.add_post("/api/avatar/photo", upload_avatar)
+    r.add_delete("/api/avatar/photo", delete_avatar)
+    r.add_get("/api/avatar/{tg_id}", get_avatar)
     r.add_get("/api/shop", shop_catalog)
     r.add_post("/api/shop/buy", shop_buy)
     r.add_post("/api/shop/equip", shop_equip)

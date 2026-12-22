@@ -90,6 +90,10 @@ def conn():
         _conn = sqlite3.connect(DB_PATH, check_same_thread=False)
         _conn.row_factory = sqlite3.Row
         _conn.executescript(SCHEMA)
+        cols = [r[1] for r in _conn.execute("PRAGMA table_info(users)").fetchall()]
+        if "avatar_path" not in cols:
+            _conn.execute("ALTER TABLE users ADD COLUMN avatar_path TEXT")
+            _conn.commit()
     return _conn
 
 
@@ -142,7 +146,7 @@ def create_user(tg_id, first, last, nick, region, district, birth, lang, now, di
 
 def update_user(tg_id, **fields):
     allowed = {"lang", "theme", "sound", "private", "avatar", "equipped_frame",
-               "equipped_board", "equipped_piece", "last_seen"}
+               "equipped_board", "equipped_piece", "last_seen", "avatar_path"}
     items = [(k, v) for k, v in fields.items() if k in allowed]
     if not items:
         return
@@ -177,7 +181,7 @@ def rank(tg_id):
 
 def leaderboard(limit=100):
     return _all(
-        "SELECT tg_id, first_name, last_name, nick, diamonds, avatar, equipped_frame FROM users "
+        "SELECT tg_id, first_name, last_name, nick, diamonds, avatar, equipped_frame, avatar_path FROM users "
         "WHERE tg_id > 0 ORDER BY diamonds DESC, tg_id LIMIT ?",
         (limit,),
     )

@@ -39,6 +39,10 @@ label{font-size:13px;color:var(--accent);display:block;margin-bottom:4px;letter-
 .li .sub{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .av{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;background:var(--line);flex:0 0 auto;position:relative}
 .av.sm{width:34px;height:34px;font-size:18px}
+.av{overflow:hidden}
+.av img,.avi img,.av-big img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.av-big{width:132px;height:132px;border-radius:50%;margin:14px auto;display:flex;align-items:center;justify-content:center;font-size:58px;background:var(--line);overflow:hidden;border:2px solid var(--accent)}
+nav .avi{overflow:hidden}
 .dot{position:absolute;top:-2px;right:-2px;width:12px;height:12px;border-radius:50%;background:var(--danger);border:2px solid var(--card)}
 .badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--danger);color:#fff;font-size:11px;text-align:center;margin-left:4px}
 .toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 16px;border-radius:10px;z-index:20;max-width:90vw;text-align:center}
@@ -274,6 +278,17 @@ nav .avi{width:26px;height:26px;border-radius:50%;background:var(--line);display
 <div class="modal hidden" id="modal-profile">
   <div class="box" id="profile-box"></div>
 </div>
+<div class="modal hidden" id="modal-avatar">
+  <div class="box" style="text-align:center">
+    <h3 style="text-align:center">Profil rasmi</h3>
+    <p class="muted">Rasm qo'yib, o'zingizni do'stlaringizga ko'rsating. Keyin profilda o'zgartirishingiz yoki olib tashlashingiz mumkin.</p>
+    <div class="av-big" id="av-preview">🙂</div>
+    <input type="file" id="av-file" accept="image/*" class="hidden">
+    <button class="secondary" id="av-pick">📷 Rasm tanlash</button>
+    <button id="av-save" style="margin-top:8px" disabled>Saqlash</button>
+    <button class="secondary" id="av-skip" style="margin-top:8px">O'tkazib yuborish</button>
+  </div>
+</div>
 
 <nav id="nav" class="hidden">
   <button data-tab="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span class="lb">O'yin</span></button>
@@ -320,8 +335,31 @@ function el(tag, cls, text) {
   if (text !== undefined) e.textContent = text;
   return e;
 }
+// Profil rasmini autentifikatsiya bilan yuklab, object URL orqali ko'rsatadi
+const photoCache = new Map();
+function loadAvatar(img, tg, ver) {
+  const key = tg + ":" + ver;
+  if (photoCache.has(key)) { img.src = photoCache.get(key); return; }
+  fetch("/api/avatar/" + tg + "?v=" + ver, { headers: { "X-Init-Data": INIT } })
+    .then(r => { if (!r.ok) throw new Error("no photo"); return r.blob(); })
+    .then(b => { const url = URL.createObjectURL(b); photoCache.set(key, url); img.src = url; })
+    .catch(() => {});
+}
+function photoImg(u) {
+  const img = document.createElement("img");
+  img.alt = "";
+  loadAvatar(img, u.tg_id, u.photo);
+  return img;
+}
+function setNavAvi(me) {
+  const n = $("nav-avi");
+  n.innerHTML = "";
+  if (me.photo) n.appendChild(photoImg(me));
+  else n.textContent = AVATARS[me.avatar] || "🙂";
+}
 function avatarEl(u, small) {
-  const a = el("div", "av" + (small ? " sm" : ""), AVATARS[u.avatar || 0] || "🙂");
+  const a = el("div", "av" + (small ? " sm" : ""), u.photo ? "" : (AVATARS[u.avatar || 0] || "🙂"));
+  if (u.photo) a.appendChild(photoImg(u));
   const c = FRAME_COLORS[u.frame || u.equipped_frame || 0];
   if (c) a.style.boxShadow = `0 0 0 3px ${c}`;
   return a;
@@ -570,7 +608,7 @@ async function refresh() {
   }
   if (S.state.me) {
     document.documentElement.classList.toggle("day", S.state.me.theme === "day");
-    $("nav-avi").textContent = AVATARS[S.state.me.avatar] || "🙂";
+    setNavAvi(S.state.me);
   }
   notify(S.state.notice);
   sfxForChange(S.prevGame, S.state.game);
@@ -899,6 +937,26 @@ async function openProfile(tgId) {
   head.appendChild(close);
   box.appendChild(head);
 
+  if (p.relation === "self") {
+    const ab = el("div", "row");
+    const b1 = el("button", "secondary small", p.photo ? "📷 Rasmni o'zgartirish" : "📷 Rasm qo'yish");
+    b1.onclick = () => openAvatarModal(() => openProfile(tgId));
+    ab.appendChild(b1);
+    if (p.photo) {
+      const b2 = el("button", "danger small", "🗑 Olib tashlash");
+      b2.onclick = async () => {
+        try {
+          await api("/api/avatar/photo", { method: "DELETE" });
+          toast("Rasm olib tashlandi");
+          await refresh();
+          openProfile(tgId);
+        } catch (e) { toast(e.message); }
+      };
+      ab.appendChild(b2);
+    }
+    box.appendChild(ab);
+  }
+
   const stats = el("div", "row card");
   stats.appendChild(el("div", "", "ELO " + p.elo));
   stats.appendChild(el("div", "", p.diamonds + " 💎"));
@@ -1098,6 +1156,51 @@ $("f-region").addEventListener("change", fillDistricts);
 $("f-district").addEventListener("change", toggleOther);
 fillDistricts();
 
+// ---- profil rasmi ----
+let avatarDone = null;
+function openAvatarModal(onDone) {
+  avatarDone = onDone || null;
+  const pv = $("av-preview");
+  pv.innerHTML = "";
+  const me = S.state && S.state.me;
+  if (me && me.photo) pv.appendChild(photoImg(me));
+  else pv.textContent = AVATARS[me ? me.avatar : 0] || "🙂";
+  $("av-file").value = "";
+  $("av-save").disabled = true;
+  $("modal-avatar").classList.remove("hidden");
+}
+function closeAvatarModal() {
+  $("modal-avatar").classList.add("hidden");
+  const cb = avatarDone;
+  avatarDone = null;
+  if (cb) cb();
+}
+$("av-pick").onclick = () => $("av-file").click();
+$("av-file").onchange = () => {
+  const f = $("av-file").files[0];
+  if (!f) return;
+  if (f.size > 5 * 1024 * 1024) { toast("Rasm 5 MB dan kichik bo'lsin"); $("av-file").value = ""; return; }
+  const pv = $("av-preview");
+  pv.innerHTML = "";
+  const img = document.createElement("img");
+  img.src = URL.createObjectURL(f);
+  pv.appendChild(img);
+  $("av-save").disabled = false;
+};
+$("av-save").onclick = async () => {
+  const f = $("av-file").files[0];
+  if (!f) return;
+  const fd = new FormData();
+  fd.append("file", f);
+  try {
+    await api("/api/avatar/photo", { method: "POST", form: fd });
+    toast("Rasm saqlandi");
+    closeAvatarModal();
+    await refresh();
+  } catch (e) { toast(e.message); }
+};
+$("av-skip").onclick = () => closeAvatarModal();
+
 $("btn-register").onclick = async () => {
   const body = {
     first_name: $("f-first").value, last_name: $("f-last").value, nick: $("f-nick").value,
@@ -1109,6 +1212,7 @@ $("btn-register").onclick = async () => {
     await api("/api/register", { method: "POST", body });
     toast("Xush kelibsiz! +30 💎");
     await refresh();
+    openAvatarModal();
   } catch (e) { toast(e.message); }
 };
 
