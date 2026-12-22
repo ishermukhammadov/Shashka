@@ -12,7 +12,10 @@ import db
 import server
 
 BOT_TOKEN = os.environ["BOT_TOKEN"]
-WEBAPP_URL = os.environ["WEBAPP_URL"]  # public HTTPS URL that serves this app
+# Public HTTPS URL of this app. Render sets RENDER_EXTERNAL_URL automatically; WEBAPP_URL overrides it.
+WEBAPP_URL = os.environ.get("WEBAPP_URL") or os.environ.get("RENDER_EXTERNAL_URL", "")
+if not WEBAPP_URL:
+    raise SystemExit("Set WEBAPP_URL (public https URL of this app)")
 PORT = int(os.environ.get("PORT", "8080"))
 
 dp = Dispatcher()
