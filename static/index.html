@@ -123,9 +123,11 @@ nav .avi{width:26px;height:26px;border-radius:50%;background:var(--line);display
           <button class="secondary" data-level="hard">Qiyin</button>
         </div>
       </div>
-      <h3>Stavka tanlang (olmos)</h3>
-      <div class="stakes" id="stakes"></div>
-      <p class="muted">Ikkala o'yinchi stavka qo'yadi. G'olib ikkala stavkani oladi, durang bo'lsa qaytariladi.</p>
+      <div id="stake-box" class="hidden">
+        <h3>Stavka tanlang (olmos)</h3>
+        <div class="stakes" id="stakes"></div>
+        <p class="muted">Ikkala o'yinchi stavka qo'yadi. G'olib ikkala stavkani oladi, durang bo'lsa qaytariladi.</p>
+      </div>
     </div>
     <div class="card">
       <h3>Do'stlarni taklif qiling</h3>
@@ -1065,21 +1067,24 @@ document.querySelectorAll("nav button").forEach(b => {
   };
 });
 
-$("btn-bot").onclick = () => $("bot-levels").classList.toggle("hidden");
+function showPanel(which) {
+  $("stake-box").classList.toggle("hidden", which !== "stake");
+  $("bot-levels").classList.toggle("hidden", which !== "bot");
+}
+$("btn-bot").onclick = () => showPanel("bot");
 document.querySelectorAll("#bot-levels button").forEach(b => {
   b.onclick = async () => {
     try {
       await api("/api/bot", { method: "POST", body: { level: b.dataset.level } });
-      $("bot-levels").classList.add("hidden");
+      showPanel(null);
       await refresh();
     } catch (e) { toast(e.message); }
   };
 });
 
 $("btn-play").onclick = () => {
-  const s1 = S.state.stakes.find(x => x.stake === 1);
   if (S.state.me.diamonds < 1) return toast("Olmos yetarli emas. Kunlik bonus oling yoki do'st taklif qiling");
-  queue(1);
+  showPanel("stake");
 };
 
 $("btn-daily").onclick = async () => {
