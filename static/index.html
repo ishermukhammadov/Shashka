@@ -290,6 +290,8 @@ const S = {
   profileId: null,
   recorder: null,
   shop: null,
+  unlocked: false,
+  prevGame: null,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -351,16 +353,104 @@ function toast(msg) {
 function notify(n) { if (n) toast(NOTICE[n.kind] || ""); }
 
 // ---- sound ----
+// Musiqa va tovushlar fayl emas, brauzer ichida hosil qilinadi.
+// Brauzer ovozga faqat foydalanuvchi bosgandan keyin ruxsat beradi.
 let audioCtx = null;
-function beep(freq, ms) {
-  if (!S.state || !S.state.me || !S.state.me.sound) return;
+let musicGain = null;
+
+function getCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+function soundOn() {
+  return !!(S.state && S.state.me && S.state.me.sound);
+}
+function tone(freq, ms, vol, type, when) {
   try {
-    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-    o.frequency.value = freq; g.gain.value = 0.08;
-    o.connect(g); g.connect(audioCtx.destination);
-    o.start(); o.stop(audioCtx.currentTime + ms / 1000);
+    const ctx = getCtx(), t = ctx.currentTime + (when || 0);
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol || 0.08, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + ms / 1000);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + ms / 1000 + 0.02);
   } catch (_) {}
+}
+function beep(freq, ms) {
+  if (!soundOn()) return;
+  tone(freq, ms, 0.08, "sine");
+}
+// Yurish: qisqa "tok"
+function sfxMove() { if (soundOn()) tone(520, 90, 0.10, "triangle"); }
+// Shashka olish: ikki pog'ona
+function sfxCapture() {
+  if (!soundOn()) return;
+  tone(660, 110, 0.10, "triangle", 0);
+  tone(880, 150, 0.10, "triangle", 0.09);
+}
+// O'yin boshlandi: yuqoriga tovush
+function sfxStart() {
+  if (!soundOn()) return;
+  tone(523, 160, 0.09, "sine", 0);
+  tone(659, 160, 0.09, "sine", 0.12);
+  tone(784, 260, 0.09, "sine", 0.24);
+}
+// O'yin tugadi: pastga tovush
+function sfxEnd() {
+  if (!soundOn()) return;
+  tone(587, 220, 0.09, "sine", 0);
+  tone(440, 340, 0.09, "sine", 0.18);
+}
+
+// Fon musiqasi: yumshoq akkord, asta silliq tebranadi
+function startMusic() {
+  if (musicGain) return;
+  try {
+    const ctx = getCtx();
+    musicGain = ctx.createGain();
+    musicGain.gain.value = 0;
+    musicGain.connect(ctx.destination);
+    const lp = ctx.createBiquadFilter();
+    lp.type = "lowpass"; lp.frequency.value = 900; lp.Q.value = 0.5;
+    lp.connect(musicGain);
+    [196, 246.94, 293.66, 392].forEach((f, i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "triangle"; o.frequency.value = f; o.detune.value = (i - 1.5) * 5;
+      g.gain.value = 0.04;
+      o.connect(g); g.connect(lp); o.start();
+    });
+    const lfo = ctx.createOscillator(), lg = ctx.createGain();
+    lfo.frequency.value = 0.07; lg.gain.value = 250;
+    lfo.connect(lg); lg.connect(lp.frequency); lfo.start();
+  } catch (_) { musicGain = null; }
+}
+function musicFade(to, secs) {
+  if (!musicGain || !audioCtx) return;
+  const t = audioCtx.currentTime;
+  musicGain.gain.cancelScheduledValues(t);
+  musicGain.gain.setValueAtTime(musicGain.gain.value, t);
+  musicGain.gain.linearRampToValueAtTime(to, t + secs);
+}
+// Musiqa faqat o'yindan tashqarida, ovoz yoqilgan bo'lsa chalinadi
+function updateMusic() {
+  if (!S.unlocked || !S.state || !S.state.registered) return;
+  const want = soundOn() && currentScreen() !== "game";
+  if (want) { startMusic(); musicFade(0.12, 1.5); }
+  else musicFade(0, 1.0);
+}
+// Birinchi bosishda ovozni ochamiz
+document.addEventListener("pointerdown", () => {
+  try { getCtx(); } catch (_) { return; }
+  S.unlocked = true;
+  updateMusic();
+}, { capture: true });
+
+function countPieces(board) {
+  let n = 0;
+  if (!board) return 0;
+  for (const row of board) for (const c of row) if (c) n++;
+  return n;
 }
 
 // ---- routing ----
@@ -388,6 +478,16 @@ function route() {
   badge.classList.toggle("hidden", n === 0);
 }
 
+// Oyin holati o'zgarganda tovush (faqat raqib yurishi va o'yin boshi/oxiri)
+function sfxForChange(prev, cur) {
+  if (!prev && cur) return sfxStart();
+  if (prev && !cur) return sfxEnd();
+  if (!prev || !cur) return;
+  const n = countPieces(cur.board);
+  if (n < prev.board_n) return sfxCapture();
+  if (prev.to_move !== cur.to_move) sfxMove();
+}
+
 async function refresh() {
   if (S.busy) return;
   try {
@@ -401,7 +501,10 @@ async function refresh() {
     $("nav-avi").textContent = AVATARS[S.state.me.avatar] || "🙂";
   }
   notify(S.state.notice);
+  sfxForChange(S.prevGame, S.state.game);
+  S.prevGame = S.state.game ? { board_n: countPieces(S.state.game.board), to_move: S.state.game.to_move, color: S.state.game.color } : null;
   route();
+  updateMusic();
   const scr = currentScreen();
   if (scr === "register") return;
   if (scr === "game") return renderGame(S.state.game);
@@ -537,7 +640,6 @@ async function submitMove(from, path) {
   S.busy = true;
   try {
     const res = await api("/api/move", { method: "POST", body: { from, path } });
-    beep(660, 60);
     S.sel = null; S.path = [];
     S.busy = false;
     notify(res.notice);
