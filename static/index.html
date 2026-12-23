@@ -361,6 +361,472 @@ const S = {
 };
 
 const $ = (id) => document.getElementById(id);
+const TEXTS = {
+"ru": {
+"Avatar (bepul)": "Аватар (бесплатно)",
+"Bir daqiqa ichida raqib topilmasa, boshqa stavkani tanlashingiz mumkin.": "Если соперник не найдётся за минуту, можно выбрать другую ставку.",
+"Do'kon": "Магазин",
+"Do'stlar": "Друзья",
+"Do'stlarim": "Мои друзья",
+"Do'stlarni taklif qiling": "Пригласите друзей",
+"Dona dizaynlari": "Дизайн шашек",
+"Familiya": "Фамилия",
+"Ha": "Да",
+"Hali do'stlar yo'q": "Друзей пока нет",
+"Havolangiz orqali ro'yxatdan o'tgan do'stingiz uchun siz +15 💎 olasiz.": "За каждого друга, который зарегистрируется по вашей ссылке, вы получите +15 💎.",
+"Ikkala o'yinchi stavka qo'yadi. G'olib ikkala stavkani oladi, durang bo'lsa qaytariladi.": "Оба игрока ставят. Победитель забирает обе ставки, при ничьей ставки возвращаются.",
+"Ism": "Имя",
+"Kiruvchi so'rovlar": "Входящие запросы",
+"Kunlik bonus (+10)": "Ежедневный бонус (+10)",
+"Kunlik bonus olingan": "Бонус получен",
+"Mavzu": "Тема",
+"Nik (3-16 belgi, harf/raqam/_)": "Ник (3-16 символов, буквы/цифры/_)",
+"Nusxa": "Копировать",
+"O'rta": "Средний",
+"O'tkazib yuborish": "Пропустить",
+"O'yin": "Игра",
+"Olmos": "Алмазы",
+"Olmos sarflanmaydi, reyting o'zgarmaydi.": "Алмазы не тратятся, рейтинг не меняется.",
+"Oson": "Лёгкий",
+"Ovoz": "Звук",
+"Profil": "Профиль",
+"Profil rasmi": "Фото профиля",
+"Profil yopiq (500 💎, do'kondan sotib olinadi)": "Закрытый профиль (500 💎, покупается в магазине)",
+"Qidiruvni to'xtatish": "Остановить поиск",
+"Qiyin": "Сложный",
+"Qora-oltin": "Чёрно-золотая",
+"Ramkalar": "Рамки",
+"Raqib qidirilmoqda…": "Поиск соперника…",
+"Rasm qo'yib, o'zingizni do'stlaringizga ko'rsating. Keyin profilda o'zgartirishingiz yoki olib tashlashingiz mumkin.": "Добавьте фото, чтобы друзья вас узнавали. Позже его можно изменить или удалить в профиле.",
+"Reyting": "Рейтинг",
+"Ro'yxatdan o'tish": "Регистрация",
+"Saqlash": "Сохранить",
+"So'rov": "Запрос",
+"Sozlamalar": "Настройки",
+"Sozlash": "Настройки",
+"Stavka tanlang (olmos)": "Выберите ставку (алмазы)",
+"Taslim bo'lish": "Сдаться",
+"Taxta dizaynlari": "Дизайн доски",
+"Telegram ID bo'yicha qidirish": "Поиск по Telegram ID",
+"Til": "Язык",
+"Tug'ilgan sana": "Дата рождения",
+"Tuman / shahar": "Район / город",
+"Viloyat": "Область",
+"Yo'q": "Нет",
+"Yorug'": "Светлая",
+"Yuborilgan so'rovlar": "Отправленные запросы",
+"← Orqaga": "← Назад",
+"▶ O'ynash": "▶ Играть",
+"📷 Rasm tanlash": "📷 Выбрать фото",
+"🤖 Bot bilan o'ynash": "🤖 Играть с ботом",
+"Xabar yozing": "Введите сообщение",
+"Tuman nomini yozing": "Введите название района",
+"Telegram ID kiriting": "Введите Telegram ID",
+"Boshqa (yozib kiriting)": "Другой (введите вручную)",
+"Bajarildi": "Готово",
+"Bepul": "Бесплатно",
+"Blokdan chiqarish": "Разблокировать",
+"Bloklash": "Заблокировать",
+"Bloklandi": "Заблокирован",
+"Bloklaysizmi?": "Заблокировать?",
+"Bu profil yopiq. Faqat avatar, ELO va olmos ko'rinadi.": "Профиль закрыт. Видны только аватар, ELO и алмазы.",
+"Do'st so'rovi yuborish": "Отправить запрос в друзья",
+"Do'stlikni bekor qilish": "Удалить из друзей",
+"Durang": "Ничья",
+"G'alaba": "Победы",
+"Havolani qo'lda nusxalang": "Скопируйте ссылку вручную",
+"Kiyilgan": "Надето",
+"Kiyish": "Надеть",
+"Mag'lubiyat": "Поражения",
+"Mikrofonga ruxsat yo'q": "Нет доступа к микрофону",
+"Nusxa olindi": "Скопировано",
+"O'yinlar tarixi": "История игр",
+"Olmos yetarli emas": "Недостаточно алмазов",
+"Olmos yetarli emas. Kunlik bonus oling yoki do'st taklif qiling": "Недостаточно алмазов. Получите ежедневный бонус или пригласите друга",
+"Raqib topilmadi, boshqa stavkani tanlang": "Соперник не найден, выберите другую ставку",
+"Raqib uzildi. Qaytmasa, 1 daqiqadan keyin siz yutasiz": "Соперник отключился. Если не вернётся, через минуту вы победите",
+"Raqib yurishi kutilmoqda": "Ожидаем ход соперника",
+"Rasm 5 MB dan kichik bo'lsin": "Фото должно быть меньше 5 МБ",
+"Rasm olib tashlandi": "Фото удалено",
+"Rasm saqlandi": "Фото сохранено",
+"Saqlandi": "Сохранено",
+"Sizning navbatingiz": "Ваш ход",
+"So'rov yuborildi": "Запрос отправлен",
+"So'rov yuborilgan": "Запрос отправлен",
+"So'rovni qabul qilish": "Принять запрос",
+"Sotib olingan": "Куплено",
+"Sotib olish": "Купить",
+"Taslim bo'lasizmi?": "Сдаться?",
+"Taslim bo'ldingiz": "Вы сдались",
+"Ulanish uzildi, o'yin tugadi": "Соединение прервано, игра окончена",
+"Vaqt tugadi": "Время вышло",
+"Xush kelibsiz! +30 💎": "Добро пожаловать! +30 💎",
+"YUTISH!": "ВЗЯТИЕ!",
+"Yurish qolmadi": "Ходов не осталось",
+"Yutqazdingiz": "Вы проиграли",
+"[fayl yuklanmadi]": "[файл не загружен]",
+"x2! DOUBLE CAPTURE": "x2! ДВОЙНОЕ ВЗЯТИЕ",
+"COMBO!": "КОМБО!",
+"🏆 Yutdingiz!": "🏆 Вы победили!",
+"15 ta yurish urishsiz, durang": "15 ходов без взятия, ничья",
+"💬 Chat": "💬 Чат",
+"📷 Rasm qo'yish": "📷 Поставить фото",
+"📷 Rasmni o'zgartirish": "📷 Сменить фото",
+"🗑 Olib tashlash": "🗑 Удалить",
+"hozir onlayn": "в сети",
+"daqiqa oldin": "мин назад",
+"soat oldin": "ч назад",
+"kun oldin": "дн назад",
+"hafta oldin": "нед назад",
+"Siz:": "Вы:",
+"Hudud: {0} · Yosh: {1}": "Регион: {0} · Возраст: {1}",
+"stavka {0}": "ставка {0}",
+"Sizning o'rningiz: {0}": "Ваше место: {0}",
+"Reyting o'rni: {0}": "Место в рейтинге: {0}",
+"Minimal olmos {0} ta bo'lishi kerak": "Нужно минимум {0} алмазов",
+"ELO {0} kerak": "нужен ELO {0}",
+"{0} — kutilmoqda": "{0} — ожидает",
+"Autentifikatsiya xatosi": "Ошибка аутентификации",
+"Avval ro'yxatdan o'ting": "Сначала зарегистрируйтесь",
+"Avval sotib oling": "Сначала купите",
+"Bu foydalanuvchi bilan aloqa yo'q": "С этим пользователем нет связи",
+"Bu mahsulot allaqachon sizda": "Этот товар у вас уже есть",
+"Bu mahsulotni kiydirib bo'lmaydi": "Этот товар нельзя надеть",
+"Bu nik band": "Этот ник занят",
+"Bu odam sizga so'rov yuborgan. Qabul qiling": "Этот пользователь уже отправил вам запрос. Примите его",
+"Bunday ID topilmadi": "Такой ID не найден",
+"Bunday mahsulot yo'q": "Такого товара нет",
+"Bunday so'rov yo'q": "Такого запроса нет",
+"Bunday yurish mumkin emas": "Такой ход невозможен",
+"Daraja noto'g'ri": "Неверный уровень",
+"Faqat do'stlar bilan yozishish mumkin": "Писать можно только друзьям",
+"Faqat rasm yuklash mumkin": "Можно загружать только изображения",
+"Fayl juda katta (20 MB gacha)": "Файл слишком большой (до 20 МБ)",
+"Fayl topilmadi": "Файл не найден",
+"Fayl turi mos emas": "Неподходящий тип файла",
+"Fayl yuborilmadi": "Файл не отправлен",
+"Foydalanuvchi topilmadi": "Пользователь не найден",
+"Hozir sizning navbatingiz emas": "Сейчас не ваш ход",
+"Ism va familiya kiritilishi kerak": "Введите имя и фамилию",
+"Kunlik bonus allaqachon olingan": "Ежедневный бонус уже получен",
+"Ma'lumotlar noto'g'ri": "Неверные данные",
+"Nik 3-16 belgi: harf, raqam yoki _": "Ник: 3-16 символов, буквы, цифры или _",
+"Noto'g'ri avatar": "Неверный аватар",
+"Noto'g'ri so'rov": "Неверный запрос",
+"O'yin topilmadi": "Игра не найдена",
+"O'zingizga so'rov yuborib bo'lmaydi": "Нельзя отправить запрос самому себе",
+"Rasm juda katta (5 MB gacha)": "Фото слишком большое (до 5 МБ)",
+"Rasm topilmadi": "Фото не найдено",
+"Ro'yxatdan o'tish uchun 18 yosh kerak": "Для регистрации нужно 18 лет",
+"Siz allaqachon do'stsiz": "Вы уже друзья",
+"Siz allaqachon ro'yxatdan o'tgansiz": "Вы уже зарегистрированы",
+"Sizda faol o'yin bor": "У вас уже есть активная игра",
+"So'rov allaqachon yuborilgan": "Запрос уже отправлен",
+"Stavka noto'g'ri": "Неверная ставка",
+"Telegram ID noto'g'ri": "Неверный Telegram ID",
+"Tumanni kiriting": "Введите район",
+"Viloyatni tanlang": "Выберите область",
+"Xabar 1-1000 belgi bo'lishi kerak": "Сообщение должно быть 1–1000 символов",
+"Xabar bo'sh": "Сообщение пустое",
+"Yopiq profil uchun avval 500 olmosga sotib oling": "Для закрытого профиля сначала купите его за 500 алмазов",
+"Oddiy": "Обычная",
+"Oltin": "Золотой",
+"Kumush": "Серебряный",
+"Zumrad": "Изумрудная",
+"Yoqut": "Рубиновая",
+"Safsar": "Ивовая",
+"Olov": "Огненная",
+"Muz": "Ледяная",
+"Ajdar": "Дракон",
+"Qirol": "Королевская",
+"Klassik": "Классика",
+"Yog'och": "Дерево",
+"Okean": "Океан",
+"Sahro": "Степь",
+"Bahor": "Весна",
+"Kech kuz": "Поздняя осень",
+"Tun": "Ночь",
+"Anor": "Гранат",
+"Imperator": "Император",
+"Oq-qora": "Черно-белые",
+"Qizil-oq": "Красно-белые",
+"Yashil": "Зелёные",
+"Ko'k": "Синие",
+"Binafsha": "Фиолетовые",
+"Jigarrang": "Коричневые",
+"Shoh": "Шах",
+"Yopiq profil": "Закрытый профиль"
+},
+"en": {
+"Avatar (bepul)": "Avatar (free)",
+"Bir daqiqa ichida raqib topilmasa, boshqa stavkani tanlashingiz mumkin.": "If no opponent is found within a minute, you can choose another stake.",
+"Do'kon": "Shop",
+"Do'stlar": "Friends",
+"Do'stlarim": "My friends",
+"Do'stlarni taklif qiling": "Invite friends",
+"Dona dizaynlari": "Piece designs",
+"Familiya": "Last name",
+"Ha": "Yes",
+"Hali do'stlar yo'q": "No friends yet",
+"Havolangiz orqali ro'yxatdan o'tgan do'stingiz uchun siz +15 💎 olasiz.": "You get +15 💎 for each friend who signs up via your link.",
+"Ikkala o'yinchi stavka qo'yadi. G'olib ikkala stavkani oladi, durang bo'lsa qaytariladi.": "Both players place a stake. The winner takes both; on a draw they are returned.",
+"Ism": "First name",
+"Kiruvchi so'rovlar": "Incoming requests",
+"Kunlik bonus (+10)": "Daily bonus (+10)",
+"Kunlik bonus olingan": "Bonus claimed",
+"Mavzu": "Theme",
+"Nik (3-16 belgi, harf/raqam/_)": "Nickname (3-16 chars, letters/digits/_)",
+"Nusxa": "Copy",
+"O'rta": "Medium",
+"O'tkazib yuborish": "Skip",
+"O'yin": "Play",
+"Olmos": "Diamonds",
+"Olmos sarflanmaydi, reyting o'zgarmaydi.": "No diamonds are spent, rating doesn't change.",
+"Oson": "Easy",
+"Ovoz": "Sound",
+"Profil": "Profile",
+"Profil rasmi": "Profile photo",
+"Profil yopiq (500 💎, do'kondan sotib olinadi)": "Private profile (500 💎, bought in the shop)",
+"Qidiruvni to'xtatish": "Stop search",
+"Qiyin": "Hard",
+"Qora-oltin": "Black & gold",
+"Ramkalar": "Frames",
+"Raqib qidirilmoqda…": "Searching for an opponent…",
+"Rasm qo'yib, o'zingizni do'stlaringizga ko'rsating. Keyin profilda o'zgartirishingiz yoki olib tashlashingiz mumkin.": "Add a photo so friends can recognize you. You can change or remove it later in your profile.",
+"Reyting": "Rating",
+"Ro'yxatdan o'tish": "Sign up",
+"Saqlash": "Save",
+"So'rov": "Request",
+"Sozlamalar": "Settings",
+"Sozlash": "Settings",
+"Stavka tanlang (olmos)": "Choose a stake (diamonds)",
+"Taslim bo'lish": "Resign",
+"Taxta dizaynlari": "Board designs",
+"Telegram ID bo'yicha qidirish": "Search by Telegram ID",
+"Til": "Language",
+"Tug'ilgan sana": "Date of birth",
+"Tuman / shahar": "District / city",
+"Viloyat": "Region",
+"Yo'q": "No",
+"Yorug'": "Light",
+"Yuborilgan so'rovlar": "Sent requests",
+"← Orqaga": "← Back",
+"▶ O'ynash": "▶ Play",
+"📷 Rasm tanlash": "📷 Choose photo",
+"🤖 Bot bilan o'ynash": "🤖 Play vs bot",
+"Xabar yozing": "Type a message",
+"Tuman nomini yozing": "Type the district name",
+"Telegram ID kiriting": "Enter Telegram ID",
+"Boshqa (yozib kiriting)": "Other (type it in)",
+"Bajarildi": "Done",
+"Bepul": "Free",
+"Blokdan chiqarish": "Unblock",
+"Bloklash": "Block",
+"Bloklandi": "Blocked",
+"Bloklaysizmi?": "Block this user?",
+"Bu profil yopiq. Faqat avatar, ELO va olmos ko'rinadi.": "This profile is private. Only avatar, ELO and diamonds are visible.",
+"Do'st so'rovi yuborish": "Send friend request",
+"Do'stlikni bekor qilish": "Remove friend",
+"Durang": "Draw",
+"G'alaba": "Wins",
+"Havolani qo'lda nusxalang": "Copy the link manually",
+"Kiyilgan": "Equipped",
+"Kiyish": "Equip",
+"Mag'lubiyat": "Losses",
+"Mikrofonga ruxsat yo'q": "No microphone access",
+"Nusxa olindi": "Copied",
+"O'yinlar tarixi": "Game history",
+"Olmos yetarli emas": "Not enough diamonds",
+"Olmos yetarli emas. Kunlik bonus oling yoki do'st taklif qiling": "Not enough diamonds. Claim the daily bonus or invite a friend",
+"Raqib topilmadi, boshqa stavkani tanlang": "No opponent found, choose another stake",
+"Raqib uzildi. Qaytmasa, 1 daqiqadan keyin siz yutasiz": "Opponent disconnected. If they don't return, you win in 1 minute",
+"Raqib yurishi kutilmoqda": "Waiting for the opponent's move",
+"Rasm 5 MB dan kichik bo'lsin": "Photo must be under 5 MB",
+"Rasm olib tashlandi": "Photo removed",
+"Rasm saqlandi": "Photo saved",
+"Saqlandi": "Saved",
+"Sizning navbatingiz": "Your turn",
+"So'rov yuborildi": "Request sent",
+"So'rov yuborilgan": "Request sent",
+"So'rovni qabul qilish": "Accept request",
+"Sotib olingan": "Owned",
+"Sotib olish": "Buy",
+"Taslim bo'lasizmi?": "Resign the game?",
+"Taslim bo'ldingiz": "You resigned",
+"Ulanish uzildi, o'yin tugadi": "Connection lost, game over",
+"Vaqt tugadi": "Time's up",
+"Xush kelibsiz! +30 💎": "Welcome! +30 💎",
+"YUTISH!": "CAPTURE!",
+"Yurish qolmadi": "No moves left",
+"Yutqazdingiz": "You lost",
+"[fayl yuklanmadi]": "[file not loaded]",
+"x2! DOUBLE CAPTURE": "x2! DOUBLE CAPTURE",
+"COMBO!": "COMBO!",
+"🏆 Yutdingiz!": "🏆 You won!",
+"15 ta yurish urishsiz, durang": "15 moves without a capture, draw",
+"💬 Chat": "💬 Chat",
+"📷 Rasm qo'yish": "📷 Set photo",
+"📷 Rasmni o'zgartirish": "📷 Change photo",
+"🗑 Olib tashlash": "🗑 Remove",
+"hozir onlayn": "online now",
+"daqiqa oldin": "min ago",
+"soat oldin": "h ago",
+"kun oldin": "d ago",
+"hafta oldin": "w ago",
+"Siz:": "You:",
+"Hudud: {0} · Yosh: {1}": "Region: {0} · Age: {1}",
+"stavka {0}": "stake {0}",
+"Sizning o'rningiz: {0}": "Your rank: {0}",
+"Reyting o'rni: {0}": "Rank: {0}",
+"Minimal olmos {0} ta bo'lishi kerak": "You need at least {0} diamonds",
+"ELO {0} kerak": "ELO {0} required",
+"{0} — kutilmoqda": "{0} — pending",
+"Autentifikatsiya xatosi": "Authentication error",
+"Avval ro'yxatdan o'ting": "Please sign up first",
+"Avval sotib oling": "Buy it first",
+"Bu foydalanuvchi bilan aloqa yo'q": "No connection with this user",
+"Bu mahsulot allaqachon sizda": "You already own this item",
+"Bu mahsulotni kiydirib bo'lmaydi": "This item can't be equipped",
+"Bu nik band": "This nickname is taken",
+"Bu odam sizga so'rov yuborgan. Qabul qiling": "This user already sent you a request. Accept it",
+"Bunday ID topilmadi": "No such ID found",
+"Bunday mahsulot yo'q": "No such item",
+"Bunday so'rov yo'q": "No such request",
+"Bunday yurish mumkin emas": "That move is not allowed",
+"Daraja noto'g'ri": "Invalid level",
+"Faqat do'stlar bilan yozishish mumkin": "You can only message friends",
+"Faqat rasm yuklash mumkin": "Only images can be uploaded",
+"Fayl juda katta (20 MB gacha)": "File is too large (max 20 MB)",
+"Fayl topilmadi": "File not found",
+"Fayl turi mos emas": "Wrong file type",
+"Fayl yuborilmadi": "The file was not sent",
+"Foydalanuvchi topilmadi": "User not found",
+"Hozir sizning navbatingiz emas": "It's not your turn",
+"Ism va familiya kiritilishi kerak": "Enter first and last name",
+"Kunlik bonus allaqachon olingan": "Daily bonus already claimed",
+"Ma'lumotlar noto'g'ri": "Invalid data",
+"Nik 3-16 belgi: harf, raqam yoki _": "Nickname: 3-16 chars, letters, digits or _",
+"Noto'g'ri avatar": "Invalid avatar",
+"Noto'g'ri so'rov": "Invalid request",
+"O'yin topilmadi": "Game not found",
+"O'zingizga so'rov yuborib bo'lmaydi": "You can't send a request to yourself",
+"Rasm juda katta (5 MB gacha)": "Photo is too large (max 5 MB)",
+"Rasm topilmadi": "Photo not found",
+"Ro'yxatdan o'tish uchun 18 yosh kerak": "You must be 18 to sign up",
+"Siz allaqachon do'stsiz": "You are already friends",
+"Siz allaqachon ro'yxatdan o'tgansiz": "You are already registered",
+"Sizda faol o'yin bor": "You already have an active game",
+"So'rov allaqachon yuborilgan": "Request already sent",
+"Stavka noto'g'ri": "Invalid stake",
+"Telegram ID noto'g'ri": "Invalid Telegram ID",
+"Tumanni kiriting": "Enter the district",
+"Viloyatni tanlang": "Choose a region",
+"Xabar 1-1000 belgi bo'lishi kerak": "Message must be 1–1000 characters",
+"Xabar bo'sh": "Message is empty",
+"Yopiq profil uchun avval 500 olmosga sotib oling": "Buy the private profile for 500 diamonds first",
+"Oddiy": "Basic",
+"Oltin": "Gold",
+"Kumush": "Silver",
+"Zumrad": "Emerald",
+"Yoqut": "Ruby",
+"Safsar": "Willow",
+"Olov": "Fire",
+"Muz": "Ice",
+"Ajdar": "Dragon",
+"Qirol": "Royal",
+"Klassik": "Classic",
+"Yog'och": "Wood",
+"Okean": "Ocean",
+"Sahro": "Desert",
+"Bahor": "Spring",
+"Kech kuz": "Late autumn",
+"Tun": "Night",
+"Anor": "Pomegranate",
+"Imperator": "Emperor",
+"Oq-qora": "Black & white",
+"Qizil-oq": "Red & white",
+"Yashil": "Green",
+"Ko'k": "Blue",
+"Binafsha": "Violet",
+"Jigarrang": "Brown",
+"Shoh": "King",
+"Yopiq profil": "Private profile"
+}
+};
+const PATTERNS = {"ru": [{"re": "^Minimal olmos (\\d+) ta bo'lishi kerak$", "out": "Нужно минимум {0} алмазов"}, {"re": "^Bu mahsulot uchun (\\d+) ELO kerak$", "out": "Для этого товара нужен ELO {0}"}], "en": [{"re": "^Minimal olmos (\\d+) ta bo'lishi kerak$", "out": "You need at least {0} diamonds"}, {"re": "^Bu mahsulot uchun (\\d+) ELO kerak$", "out": "This item requires ELO {0}"}]};
+
+// ---- til (o'zbek / rus / ingliz) ----
+// Manba matn o'zbekcha; TEXTS dan tarjima olinadi. Ro'yxatga kirmagan matn o'zgarmaydi.
+let LANG = "uz";
+function tr(s) {
+  if (LANG === "uz" || !s) return s;
+  const k = String(s).trim();
+  if (!k) return s;
+  const d = TEXTS[LANG] || {};
+  let v = d[k];
+  if (v === undefined) {
+    for (const p of PATTERNS[LANG] || []) {
+      const m = k.match(new RegExp(p.re));
+      if (m) { v = p.out.replace(/\{(\d+)\}/g, (_, i) => m[+i + 1] ?? ""); break; }
+    }
+  }
+  return v === undefined ? s : String(s).replace(k, v);
+}
+// {0}, {1} o'rinlari bilan shablon
+function tf(tmpl, ...args) {
+  let out = tr(tmpl);
+  args.forEach((a, i) => { out = out.split("{" + i + "}").join(String(a)); });
+  return out;
+}
+const ORIG = new WeakMap();   // matn tugunining asl (o'zbekcha) matni
+const LAST = new WeakMap();   // biz yozgan oxirgi qiymat
+function fixText(n) {
+  const par = n.parentNode;
+  if (!par || par.nodeName === "SCRIPT" || par.nodeName === "STYLE") return;
+  const v = n.nodeValue;
+  if (LAST.get(n) === v) return;
+  ORIG.set(n, v);
+  const out = tr(v);
+  if (out !== v) n.nodeValue = out;
+  LAST.set(n, n.nodeValue);
+}
+function eachText(root, fn) {
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const list = [];
+  let n;
+  while ((n = w.nextNode())) list.push(n);
+  list.forEach(fn);
+}
+function retranslate(n) {
+  const orig = ORIG.has(n) ? ORIG.get(n) : n.nodeValue;
+  ORIG.set(n, orig);
+  const out = tr(orig);
+  if (n.nodeValue !== out) n.nodeValue = out;
+  LAST.set(n, out);
+}
+const PH = new WeakMap();
+function retranslateAttrs() {
+  document.querySelectorAll("[placeholder]").forEach(e => {
+    if (!PH.has(e)) PH.set(e, e.getAttribute("placeholder"));
+    e.setAttribute("placeholder", tr(PH.get(e)));
+  });
+}
+function setLang(l) {
+  LANG = TEXTS[l] ? l : "uz";
+  document.documentElement.lang = LANG;
+  eachText(document.body, retranslate);
+  retranslateAttrs();
+}
+// Yangi qo'shilgan matnlarni ham avtomatik tarjima qiladi
+const langObserver = new MutationObserver(muts => {
+  for (const m of muts) {
+    if (m.type === "characterData") fixText(m.target);
+    else m.addedNodes.forEach(node => {
+      if (node.nodeType === 3) fixText(node);
+      else if (node.nodeType === 1) eachText(node, fixText);
+    });
+  }
+});
 function el(tag, cls, text) {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
@@ -399,11 +865,11 @@ function avatarEl(u, small) {
 function ago(ts) {
   if (!ts) return "";
   const d = Date.now() / 1000 - ts;
-  if (d < 60) return "hozir onlayn";
-  if (d < 3600) return Math.floor(d / 60) + " daqiqa oldin";
-  if (d < 86400) return Math.floor(d / 3600) + " soat oldin";
-  if (d < 604800) return Math.floor(d / 86400) + " kun oldin";
-  return Math.floor(d / 604800) + " hafta oldin";
+  if (d < 60) return tr("hozir onlayn");
+  if (d < 3600) return Math.floor(d / 60) + " " + tr("daqiqa oldin");
+  if (d < 86400) return Math.floor(d / 3600) + " " + tr("soat oldin");
+  if (d < 604800) return Math.floor(d / 86400) + " " + tr("kun oldin");
+  return Math.floor(d / 604800) + " " + tr("hafta oldin");
 }
 function fmtTime(ts) {
   const d = new Date(ts * 1000);
@@ -606,7 +1072,7 @@ function playFx(fx) {
   fx.captured.forEach(([r, c], i) => setTimeout(() => burst(r, c), i * 180));
   if (n === 1) banner("YUTISH!");
   else if (n === 2) banner("x2! DOUBLE CAPTURE");
-  else if (n > 2) banner("+" + n + " COMBO!");
+  else if (n > 2) banner("+" + n + " " + tr("COMBO!"));
 }
 
 function countPieces(board) {
@@ -711,6 +1177,7 @@ async function refresh() {
     return;
   }
   if (S.state.me) {
+    if (S.state.me.lang !== S.syncedLang) { S.syncedLang = S.state.me.lang; setLang(S.state.me.lang); }
     document.documentElement.classList.toggle("day", S.state.me.theme === "day");
     setNavAvi(S.state.me);
   }
@@ -741,7 +1208,7 @@ async function refresh() {
 function renderHome() {
   const st = S.state;
   $("balance").textContent = st.me.diamonds + " 💎";
-  $("rank-line").textContent = "Reyting o'rni: " + st.rank;
+  $("rank-line").textContent = tf("Reyting o'rni: {0}", st.rank);
   const btn = $("btn-daily");
   btn.disabled = !st.daily_available;
   btn.textContent = st.daily_available ? "Kunlik bonus (+10)" : "Kunlik bonus olingan";
@@ -761,7 +1228,7 @@ function renderHome() {
 
 function onStake(s) {
   const lock = { 20: 200, 50: 500 }[s.stake];
-  if (!s.unlocked) return toast("Minimal olmos " + lock + " ta bo'lishi kerak");
+  if (!s.unlocked) return toast(tf("Minimal olmos {0} ta bo'lishi kerak", lock));
   if (S.state.me.diamonds < s.stake) return toast("Olmos yetarli emas");
   queue(s.stake);
 }
@@ -783,7 +1250,7 @@ function movableFrom(g, r, c) {
 function renderGame(g) {
   const opp = g.opponent;
   $("opp-line").textContent = opp
-    ? ("⚔ " + opp.nick + " (" + opp.elo + ")" + (opp.online ? " 🟢" : " ⚪")) : "";
+    ? ("⚔ " + tr(opp.nick) + " (" + opp.elo + ")" + (opp.online ? " 🟢" : " ⚪")) : "";
   $("clock").textContent = Math.max(0, Math.round(g.clock)) + " s";
   const myTurn = g.to_move === g.color;
   $("turn-line").textContent = myTurn ? "Sizning navbatingiz" : "Raqib yurishi kutilmoqda";
@@ -917,7 +1384,7 @@ async function loadFriends() {
   for (const u of data.outgoing) {
     const row = el("div", "li");
     row.appendChild(avatarEl(u, true));
-    row.appendChild(el("div", "grow", u.nick + " — kutilmoqda"));
+    row.appendChild(el("div", "grow", tf("{0} — kutilmoqda", u.nick)));
     out.appendChild(row);
   }
 
@@ -933,7 +1400,7 @@ async function loadFriends() {
     let sub = ago(f.last_seen);
     if (f.last) {
       const preview = f.last.kind === "text" ? f.last.body : "[" + f.last.kind + "]";
-      sub += " · " + (f.last.from_me ? "Siz: " : "") + preview;
+      sub += " · " + (f.last.from_me ? tr("Siz: ") : "") + preview;
     }
     g.appendChild(el("div", "sub", sub));
     row.appendChild(g);
@@ -1056,7 +1523,7 @@ async function openProfile(tgId) {
   head.appendChild(avatarEl(p, false));
   const info = el("div", "grow");
   info.appendChild(el("div", "title", p.nick));
-  info.appendChild(el("div", "sub", (p.online ? "hozir onlayn" : ago(p.last_seen))));
+  info.appendChild(el("div", "sub", (p.online ? tr("hozir onlayn") : ago(p.last_seen))));
   head.appendChild(info);
   const close = el("button", "secondary small auto", "✕");
   close.onclick = () => { S.profileId = null; $("modal-profile").classList.add("hidden"); };
@@ -1092,7 +1559,7 @@ async function openProfile(tgId) {
     box.appendChild(el("div", "card muted", "Bu profil yopiq. Faqat avatar, ELO va olmos ko'rinadi."));
   } else {
     const info2 = el("div", "card");
-    info2.appendChild(el("div", "muted", "Hudud: " + p.region + " · Yosh: " + p.age));
+    info2.appendChild(el("div", "muted", tf("Hudud: {0} · Yosh: {1}", p.region, p.age)));
     const s = p.stats;
     const grid = el("div", "stat");
     for (const [label, val] of [["G'alaba", s.wins + "%"], ["Durang", s.draws + "%"], ["Mag'lubiyat", s.losses + "%"], ["O'yin", s.games]]) {
@@ -1107,7 +1574,7 @@ async function openProfile(tgId) {
       h.appendChild(el("h3", "", "O'yinlar tarixi"));
       for (const x of p.history.slice(0, 10)) {
         const label = { win: "G'alaba", loss: "Mag'lubiyat", draw: "Durang" }[x.outcome];
-        h.appendChild(el("div", "li", label + " · stavka " + x.stake));
+        h.appendChild(el("div", "li", label + " · " + tf("stavka {0}", x.stake)));
       }
       box.appendChild(h);
     }
@@ -1169,7 +1636,7 @@ async function openProfile(tgId) {
 async function loadRank() {
   let data;
   try { data = await api("/api/leaderboard"); } catch (e) { return toast(e.message); }
-  $("my-rank").textContent = "Sizning o'rningiz: " + data.my_rank;
+  $("my-rank").textContent = tf("Sizning o'rningiz: {0}", data.my_rank);
   const list = $("top-list"); list.innerHTML = "";
   data.top.forEach((u, i) => {
     const row = el("div", "li");
@@ -1225,7 +1692,7 @@ function renderShopGroup(containerId, items, kind) {
     const g = el("div", "grow");
     g.appendChild(el("div", "title", it.name));
     let sub = it.price === 0 ? "Bepul" : it.price + " 💎";
-    if (it.min_elo) sub += " · ELO " + it.min_elo + " kerak";
+    if (it.min_elo) sub += " · " + tf("ELO {0} kerak", it.min_elo);
     g.appendChild(el("div", "sub", sub));
     row.appendChild(g);
 
@@ -1326,6 +1793,8 @@ $("av-save").onclick = async () => {
   } catch (e) { toast(e.message); }
 };
 $("av-skip").onclick = () => closeAvatarModal();
+
+$("f-lang").addEventListener("change", () => setLang($("f-lang").value));
 
 $("btn-register").onclick = async () => {
   const body = {
@@ -1434,6 +1903,8 @@ $("btn-save-settings").onclick = async () => {
       sound: $("s-sound").checked,
       private: $("s-private").value === "1",
     }});
+    S.syncedLang = $("s-lang").value;
+    setLang(S.syncedLang);
     toast("Saqlandi");
     await refresh();
   } catch (e) { toast(e.message); }
@@ -1446,6 +1917,9 @@ $("modal-profile").addEventListener("click", e => {
 
 refresh();
 setInterval(refresh, 2000);
+eachText(document.body, fixText);
+retranslateAttrs();
+langObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
 
 // Kunlik bonus taymeri: 23:59:59 dan 00:00:00 gacha kamayadi
 function fmtLeft(sec) {
