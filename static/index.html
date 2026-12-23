@@ -123,10 +123,10 @@ nav .avi{overflow:hidden}
 .icon-btn{width:42px;height:42px;min-width:42px;border-radius:50%;padding:0;margin:0;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;background:rgba(51,144,236,.16);color:#3390ec;border:0}
 .icon-btn:active{transform:scale(.96)}
 .game-actions{display:inline-flex;align-items:center;gap:8px}
-.chat-banner{display:none;margin:2px auto 8px;max-width:90%;padding:8px 14px;border-radius:12px;background:var(--card);border:0.5px solid var(--border-strong,#3a4a5c);font-size:14px;text-align:center;word-wrap:break-word}
-.chat-banner.show{display:block;animation:chatBanner 5s ease-out forwards}
-@keyframes chatBanner{0%{opacity:0;transform:translate(60px,10px)}15%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(0,-30px)}}
-@media (prefers-reduced-motion: reduce){.chat-banner.show{animation:none;opacity:1}}
+#btn-game-chat{position:relative}
+#btn-game-chat .unread-dot{position:absolute;top:2px;right:2px;width:10px;height:10px;border-radius:50%;background:#e53935;border:2px solid var(--bg,#fff);box-sizing:content-box;display:none}
+#btn-game-chat .unread-dot.on{display:block;animation:dotPop .25s ease-out}
+@keyframes dotPop{0%{transform:scale(.3)}100%{transform:scale(1)}}
 #scr-chat > .row:last-child > button{width:40px;height:40px;border-radius:50%;padding:0;margin:0;flex:0 0 auto}
 #scr-chat #chat-input{flex:1;min-width:0;height:42px;border-radius:21px;padding:0 16px;margin:0}
 .bubble img,.bubble video{max-width:100%;border-radius:8px;display:block}
@@ -229,11 +229,10 @@ nav .avi{width:26px;height:26px;border-radius:50%;background:var(--line);display
     <div class="tbar"><div id="tbar-fill"></div></div>
     <div class="status"><span id="offline-line" class="muted"></span></div>
     <div class="board" id="board"></div>
-    <div class="chat-banner" id="chat-banner" aria-live="polite"></div>
     <div class="status">
       <span id="turn-line"></span>
       <span class="game-actions">
-        <button class="icon-btn hidden" id="btn-game-chat" aria-label="Chat"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+        <button class="icon-btn hidden" id="btn-game-chat" aria-label="Chat"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg><span class="unread-dot" id="game-chat-dot"></span></button>
         <button class="danger small" id="btn-resign">Taslim bo'lish</button>
       </span>
     </div>
@@ -1557,11 +1556,10 @@ function renderGame(g) {
     ? ("⚔ " + tr(opp.nick) + " (" + opp.elo + ")" + (opp.online ? " 🟢" : " ⚪")) : "";
   S.clockEnd = Date.now() + g.clock * 1000;
   S.clockMine = g.to_move === g.color;
-  if (S.bannerMsgId === undefined) S.bannerMsgId = g.incoming ? g.incoming.id : 0;
-  if (g.incoming && g.incoming.id !== S.bannerMsgId) {
-    S.bannerMsgId = g.incoming.id;
-    if (S.chatWith !== (g.opponent && g.opponent.tg_id)) showChatBanner(g.opponent ? g.opponent.nick : "", g.incoming);
-  }
+  // Chat tugmasidagi qizil nuqta: raqibning o'qilmagan xabari bor va chat ochilmagan bo'lsa
+  const chatOpen = S.chatWith && g.opponent && S.chatWith === g.opponent.tg_id;
+  const unread = !!(g.incoming && g.incoming.unread) && !chatOpen;
+  $("game-chat-dot").classList.toggle("on", unread);
   $("btn-game-chat").classList.toggle("hidden", !(g.opponent && g.opponent.tg_id > 0));
   updateClock();
   const myTurn = g.to_move === g.color;
@@ -1574,19 +1572,6 @@ function renderGame(g) {
 
 // Yurish taymeri: 30 s dan yuqori yashil, 21–30 s sariq, 20 s va kam qizil.
 // Oxirgi 20 soniyada o'z navbatimizda har soniyada ogohlantiruvchi signal.
-function showChatBanner(nick, m) {
-  const box = $("chat-banner");
-  if (!box) return;
-  let text = m.kind === "text" ? (m.body || "") : "[" + m.kind + "]";
-  if (text.length > 70) text = text.slice(0, 70) + "…";
-  box.textContent = (nick ? nick + ": " : "") + text;
-  box.classList.remove("show");
-  void box.offsetWidth;
-  box.classList.add("show");
-  clearTimeout(S.bannerTimer);
-  S.bannerTimer = setTimeout(() => box.classList.remove("show"), 5000);
-}
-
 function updateClock() {
   const el0 = $("clock");
   if (!el0 || !S.state || !S.state.game || !S.clockEnd) return;
@@ -1802,6 +1787,7 @@ function openGameChat() {
   if (!opp || opp.tg_id <= 0) return;
   S.chatWith = opp.tg_id;
   S.chatGame = true;
+  $("game-chat-dot").classList.remove("on");
   refresh();
 }
 

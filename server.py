@@ -182,7 +182,8 @@ def game_view(g, tg_id):
     if opp_id and opp_id > 0:
         for m in reversed(db.conversation(tg_id, opp_id, 20)):
             if m["from_id"] == opp_id:
-                incoming = {"id": m["id"], "kind": m["kind"], "body": m["body"]}
+                incoming = {"id": m["id"], "kind": m["kind"], "body": m["body"],
+                            "unread": m["read_at"] is None}
                 break
     return {
         "incoming": incoming,
