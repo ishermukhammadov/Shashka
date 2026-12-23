@@ -59,6 +59,17 @@ nav .avi{overflow:hidden}
   border:2px solid rgba(0,0,0,.35)}
 .piece::before{content:"";position:absolute;inset:15%;border-radius:50%;border:2px solid rgba(255,255,255,.22);box-shadow:0 1px 0 rgba(0,0,0,.3)}
 .piece.dama::before{border-color:rgba(212,175,55,.75)}
+#board .burst{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:visible}
+#board .burst b{position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle,rgba(255,220,120,.95),rgba(255,120,0,0) 70%);animation:flash .5s ease-out forwards}
+#board .burst i{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#ffd66b;box-shadow:0 0 8px #ffb300;animation:spark .7s ease-out forwards}
+@keyframes flash{from{transform:scale(.3);opacity:1}to{transform:scale(1.7);opacity:0}}
+@keyframes spark{from{transform:rotate(var(--a)) translateX(0);opacity:1}to{transform:rotate(var(--a)) translateX(var(--d));opacity:0}}
+.sq.fx-glow{animation:glow .9s ease-out}
+@keyframes glow{0%{box-shadow:inset 0 0 0 0 rgba(255,214,107,0)}30%{box-shadow:inset 0 0 0 3px rgba(255,214,107,.9),0 0 18px rgba(255,200,80,.8)}100%{box-shadow:inset 0 0 0 0 rgba(255,214,107,0)}}
+.piece.fx-land{animation:land .45s ease-out}
+@keyframes land{0%{transform:scale(.55)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+#fx-banner{position:fixed;left:0;right:0;top:36%;text-align:center;pointer-events:none;z-index:20;font-weight:900;font-size:clamp(26px,8vw,40px);background:linear-gradient(#fff3b0,#d4af37 55%,#8a6418);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #000) drop-shadow(0 0 10px rgba(255,190,60,.6));animation:banner 1.3s ease-out forwards}
+@keyframes banner{0%{transform:scale(.4);opacity:0}20%{transform:scale(1.12);opacity:1}35%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-24px)}}
 .piece.dama::after{content:"♛";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(14px,4vw,24px);color:#d4af37;text-shadow:0 0 3px #000}
 .status{display:flex;justify-content:space-between;align-items:center;margin:6px 4px;font-size:14px;gap:8px}
 .hidden{display:none!important}
@@ -330,6 +341,7 @@ const S = {
   shop: null,
   unlocked: false,
   prevGame: null,
+  fxPending: null,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -509,6 +521,71 @@ document.addEventListener("pointerdown", () => {
   updateMusic();
 }, { capture: true });
 
+// ---- yurish effektlari ----
+// Oldingi va yangi doskani solishtirib, yurish va yutish joyini topadi
+function ownerOf(p) { return p.toLowerCase() === "w" ? "w" : "b"; }
+function computeFx(before, cur) {
+  if (!before || !before.board || !cur || !cur.board) return null;
+  const mover = before.to_move;
+  const enemy = mover === "w" ? "b" : "w";
+  let dest = null;
+  const captured = [];
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      const p0 = before.board[r][c], p1 = cur.board[r][c];
+      if (p0 === p1) continue;
+      if (p0 && !p1 && ownerOf(p0) === enemy) captured.push([r, c]);
+      if (p1 && ownerOf(p1) === mover) dest = [r, c];
+    }
+  }
+  if (!dest && !captured.length) return null;
+  return { dest, captured };
+}
+function fxSquare(r, c) {
+  return $("board").querySelector(`[data-r="${r}"][data-c="${c}"]`);
+}
+function burst(r, c) {
+  const sq = fxSquare(r, c);
+  if (!sq) return;
+  const box = el("div", "burst");
+  box.appendChild(el("b"));
+  for (let i = 0; i < 12; i++) {
+    const sp = el("i");
+    sp.style.setProperty("--a", (i * 30) + "deg");
+    sp.style.setProperty("--d", (34 + (i % 3) * 10) + "px");
+    box.appendChild(sp);
+  }
+  sq.appendChild(box);
+  setTimeout(() => box.remove(), 800);
+}
+function banner(text) {
+  const old = $("fx-banner");
+  if (old) old.remove();
+  const b = el("div", "", text);
+  b.id = "fx-banner";
+  document.body.appendChild(b);
+  setTimeout(() => b.remove(), 1400);
+}
+function playFx(fx) {
+  if (fx.dest) {
+    const sq = fxSquare(fx.dest[0], fx.dest[1]);
+    if (sq) {
+      sq.classList.add("fx-glow");
+      const p = sq.querySelector(".piece");
+      if (p) p.classList.add("fx-land");
+      setTimeout(() => {
+        sq.classList.remove("fx-glow");
+        if (p) p.classList.remove("fx-land");
+      }, 900);
+    }
+  }
+  const n = fx.captured.length;
+  fx.captured.forEach(([r, c], i) => setTimeout(() => burst(r, c), i * 180));
+  if (n === 1) banner("YUTISH!");
+  else if (n === 2) banner("x2! DOUBLE CAPTURE");
+  else if (n > 2) banner("+" + n + " COMBO!");
+}
+
 function countPieces(board) {
   let n = 0;
   if (!board) return 0;
@@ -615,14 +692,19 @@ async function refresh() {
     setNavAvi(S.state.me);
   }
   notify(S.state.notice);
+  const beforeGame = S.prevGame;
   sfxForChange(S.prevGame, S.state.game);
-  S.prevGame = S.state.game ? { board_n: countPieces(S.state.game.board), to_move: S.state.game.to_move, color: S.state.game.color } : null;
+  S.prevGame = S.state.game ? { board_n: countPieces(S.state.game.board), board: S.state.game.board, to_move: S.state.game.to_move, color: S.state.game.color } : null;
   route();
   updateMusic();
   updateSnow();
   const scr = currentScreen();
   if (scr === "register") return;
-  if (scr === "game") return renderGame(S.state.game);
+  if (scr === "game") {
+    const fx = computeFx(beforeGame, S.state.game);
+    if (fx) S.fxPending = fx;
+    return renderGame(S.state.game);
+  }
   if (scr === "search") { $("search-stake").textContent = S.state.search.stake + " 💎"; return; }
   if (scr === "home") return renderHome();
   if (scr === "friends") return loadFriends();
@@ -707,6 +789,8 @@ function drawBoard(g) {
       const r = flip ? 7 - vr : vr;
       const c = flip ? 7 - vc : vc;
       const sq = el("div", "sq " + ((r + c) % 2 === 1 ? "dark" : "light"));
+      sq.dataset.r = r;
+      sq.dataset.c = c;
       if (S.sel && S.sel[0] === r && S.sel[1] === c) sq.classList.add("sel");
       if (targets.has(r + "," + c)) sq.classList.add("target");
       const piece = g.board[r][c];
@@ -720,6 +804,11 @@ function drawBoard(g) {
       sq.onclick = () => onSquare(g, r, c);
       board.appendChild(sq);
     }
+  }
+  if (S.fxPending) {
+    const fx = S.fxPending;
+    S.fxPending = null;
+    playFx(fx);
   }
 }
 
