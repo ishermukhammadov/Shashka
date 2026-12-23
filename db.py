@@ -187,6 +187,11 @@ def leaderboard(limit=100):
     )
 
 
+def all_user_ids():
+    """Barcha haqiqiy foydalanuvchilarning tg_id si (botlar, manfiy ID, kiradi emas)."""
+    return [r["tg_id"] for r in _all("SELECT tg_id FROM users WHERE tg_id > 0")]
+
+
 def user_by_tg(tg_id):
     return get_user(tg_id)
 

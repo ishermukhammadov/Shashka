@@ -4,7 +4,8 @@ import logging
 import os
 
 from aiogram import Bot, Dispatcher
-from aiogram.filters import CommandObject, CommandStart
+from aiogram.exceptions import TelegramRetryAfter
+from aiogram.filters import Command, CommandObject, CommandStart
 from aiogram.types import FSInputFile, InlineKeyboardButton, InlineKeyboardMarkup, Message, WebAppInfo
 from aiohttp import web
 
@@ -18,8 +19,43 @@ if not WEBAPP_URL:
     raise SystemExit("Set WEBAPP_URL (public https URL of this app)")
 PORT = int(os.environ.get("PORT", "8080"))
 LOGO_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "logo.png")
+# Adminlar (vergul bilan ajratilgan Telegram ID lar). /broadcast faqat ularga ishlaydi.
+ADMIN_IDS = {int(x) for x in os.environ.get("ADMIN_IDS", "7909186685").split(",") if x.strip().isdigit()}
+BROADCAST_DELAY = 0.05  # sekundiga ~20 xabar, Telegram limitidan past
 
 dp = Dispatcher()
+
+
+async def _broadcast(bot: Bot, admin_id: int, from_chat: int, msg_id: int):
+    """Xabarni barcha foydalanuvchilarga nusxalaydi (matn, rasm, video, audio, fayl)."""
+    ok = failed = 0
+    user_ids = db.all_user_ids()
+    for uid in user_ids:
+        for attempt in range(2):
+            try:
+                await bot.copy_message(chat_id=uid, from_chat_id=from_chat, message_id=msg_id)
+                ok += 1
+                break
+            except TelegramRetryAfter as e:
+                await asyncio.sleep(e.retry_after + 1)
+            except Exception as exc:  # bloklagan yoki botni boshlamagan
+                logging.info("broadcast to %s failed: %s", uid, exc)
+                failed += 1
+                break
+        await asyncio.sleep(BROADCAST_DELAY)
+    await bot.send_message(admin_id, f"Yuborish tugadi. Jami: {len(user_ids)}, yetib bordi: {ok}, yetmadi: {failed}")
+
+
+@dp.message(Command("broadcast"))
+async def broadcast(message: Message, bot: Bot):
+    if message.from_user.id not in ADMIN_IDS:
+        return  # adminlarga boshqa javob bermaymiz
+    src = message.reply_to_message
+    if src is None:
+        await message.answer("Yuboriladigan xabarga reply qilib /broadcast yozing (matn, rasm, video, audio yoki fayl).")
+        return
+    await message.answer(f"Yuborish boshlandi: {len(db.all_user_ids())} ta foydalanuvchi.")
+    asyncio.create_task(_broadcast(bot, message.from_user.id, src.chat.id, src.message_id))
 
 
 @dp.message(CommandStart())
