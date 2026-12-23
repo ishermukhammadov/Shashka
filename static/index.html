@@ -36,6 +36,8 @@ label{font-size:13px;color:var(--accent);display:block;margin-bottom:4px;letter-
 .li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
 .li:last-child{border-bottom:0}
 .li .grow{flex:1;min-width:0}
+.tbar{height:3px;border-radius:2px;background:var(--line);overflow:hidden;margin:2px 0 8px}
+.tbar>div{height:100%;width:100%;transition:width .25s linear,background-color .3s}
 .li .title{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .li .sub{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .av{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;background:var(--line);flex:0 0 auto;position:relative}
@@ -96,9 +98,30 @@ nav .avi{overflow:hidden}
 .tabs button.on{background:var(--accent)}
 .tabs button:not(.on){background:var(--card);color:var(--fg);border:1px solid var(--line)}
 .bubble{max-width:78%;padding:8px 10px;border-radius:12px;margin:4px 0;word-wrap:break-word;font-size:15px}
-.bubble.me{margin-left:auto;background:var(--grad);color:var(--btn-fg);border-bottom-right-radius:4px}
-.bubble.them{background:var(--card);border-bottom-left-radius:4px}
-.bubble .meta{font-size:11px;opacity:.75;text-align:right;margin-top:3px}
+.tgchat{background:#0e1621 radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/18px 18px;border-radius:12px;padding:8px;border:0}
+.day .tgchat{background:#d7e3cf radial-gradient(rgba(0,0,0,.05) 1px,transparent 1px) 0 0/18px 18px}
+.bubble{box-shadow:0 1px 1px rgba(0,0,0,.25)}
+.bubble.me{margin-left:auto;background:#2b5278;color:#fff;border-bottom-right-radius:4px}
+.bubble.them{background:#182533;color:#fff;border-bottom-left-radius:4px}
+.day .bubble.me{background:#effdde;color:#000}
+.day .bubble.them{background:#fff;color:#000}
+.bubble .meta{float:right;font-size:11px;opacity:.6;margin:6px 0 0 10px;white-space:nowrap}
+.bubble::after{content:"";display:block;clear:both}
+#chat-input{border-radius:20px;padding:9px 14px}
+#btn-send{border-radius:50%;width:40px;height:40px;padding:0;flex:0 0 auto}
+#scr-chat:not(.hidden){position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;margin:0;padding:0;background:#0e1621;overflow:hidden}
+.day #scr-chat:not(.hidden){background:linear-gradient(180deg,#b8d8a8,#8fbf86)}
+#scr-chat .chat-head{display:flex;align-items:center;gap:8px;padding:8px 10px;flex:0 0 auto}
+#scr-chat .chat-head button{width:44px;height:44px;border-radius:50%;padding:0;margin:0;flex:0 0 auto}
+#chat-title{flex:1;min-width:0;background:var(--card);border-radius:24px;padding:8px 16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+#scr-chat .tgchat{flex:1;min-height:0;display:flex;flex-direction:column;background:none;box-shadow:none;border-radius:0;padding:0 8px}
+#scr-chat .chatlist{flex:1;min-height:0;max-height:none;padding:8px 2px}
+#scr-chat > .row:last-child{flex:0 0 auto;padding:8px 8px 12px;gap:6px;align-items:center;margin:0;position:relative}
+.attach-menu{position:absolute;left:8px;bottom:58px;background:var(--card);border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.3);display:flex;flex-direction:column;overflow:hidden;z-index:5;min-width:160px}
+.attach-menu.hidden{display:none}
+.attach-menu button{border-radius:0;margin:0;text-align:left;padding:12px 16px;background:transparent;border:0;width:100%}
+#scr-chat > .row:last-child > button{width:40px;height:40px;border-radius:50%;padding:0;margin:0;flex:0 0 auto}
+#scr-chat #chat-input{flex:1;min-width:0;height:42px;border-radius:21px;padding:0 16px;margin:0}
 .bubble img,.bubble video{max-width:100%;border-radius:8px;display:block}
 .chatlist{max-height:55vh;overflow:auto;display:flex;flex-direction:column;padding:4px 2px}
 .stat{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
@@ -196,6 +219,7 @@ nav .avi{width:26px;height:26px;border-radius:50%;background:var(--line);display
       <span id="opp-line"></span>
       <span id="clock" class="muted"></span>
     </div>
+    <div class="tbar"><div id="tbar-fill"></div></div>
     <div class="status"><span id="offline-line" class="muted"></span></div>
     <div class="board" id="board"></div>
     <div class="status">
@@ -231,16 +255,19 @@ nav .avi{width:26px;height:26px;border-radius:50%;background:var(--line);display
 
   <!-- Chat -->
   <section id="scr-chat" class="hidden">
-    <div class="row" style="margin-bottom:8px">
+    <div class="chat-head">
       <button class="secondary auto small" id="btn-chat-back">← Orqaga</button>
       <div class="grow" id="chat-title" style="font-weight:600"></div>
     </div>
-    <div class="card" style="padding:8px">
+    <div class="tgchat">
       <div class="chatlist" id="chat-list"></div>
     </div>
     <div class="row">
-      <button class="auto small secondary" id="btn-attach-photo">📷</button>
-      <button class="auto small secondary" id="btn-attach-video">🎬</button>
+      <button class="auto small secondary" id="btn-attach">📎</button>
+      <div class="attach-menu hidden" id="attach-menu">
+        <button id="pick-photo">🖼 Rasm</button>
+        <button id="pick-video">🎬 Video</button>
+      </div>
       <button class="auto small secondary hold" id="btn-voice">🎤</button>
       <input id="chat-input" placeholder="Xabar yozing" maxlength="1000" style="margin:0">
       <button class="auto small" id="btn-send">➤</button>
@@ -337,6 +364,7 @@ const NOTICE = {
   timeout: "Vaqt tugadi", no_opponent: "Raqib topilmadi, boshqa stavkani tanlang",
   resign: "Taslim bo'ldingiz", disconnect: "Ulanish uzildi, o'yin tugadi",
   quiet_plies: "15 ta yurish urishsiz, durang", no_moves: "Yurish qolmadi",
+  rematch_declined: "Rad etildi",
 };
 
 const S = {
@@ -354,6 +382,16 @@ const S = {
 const $ = (id) => document.getElementById(id);
 const TEXTS = {
 "ru": {
+"Revanch": "Реванш",
+"Do'stlari": "Друзья",
+"🖼 Rasm": "🖼 Фото",
+"🎬 Video": "🎬 Видео",
+"Keyingi raqib": "Следующий соперник",
+"Rad etildi": "Отклонено",
+"Javob berilmadi": "Ответа не последовало",
+"Revanch taklifi": "Предложение реванша",
+"Qabul qilish": "Принять",
+"Rad etish": "Отклонить",
 "Avatar (bepul)": "Аватар (бесплатно)",
 "Bir daqiqa ichida raqib topilmasa, boshqa stavkani tanlashingiz mumkin.": "Если соперник не найдётся за минуту, можно выбрать другую ставку.",
 "Do'kon": "Магазин",
@@ -550,6 +588,16 @@ const TEXTS = {
 "Yopiq profil": "Закрытый профиль"
 },
 "en": {
+"Revanch": "Rematch",
+"Do'stlari": "Friends",
+"🖼 Rasm": "🖼 Photo",
+"🎬 Video": "🎬 Video",
+"Keyingi raqib": "Next opponent",
+"Rad etildi": "Declined",
+"Javob berilmadi": "No response",
+"Revanch taklifi": "Rematch request",
+"Qabul qilish": "Accept",
+"Rad etish": "Decline",
 "Avatar (bepul)": "Avatar (free)",
 "Bir daqiqa ichida raqib topilmasa, boshqa stavkani tanlashingiz mumkin.": "If no opponent is found within a minute, you can choose another stake.",
 "Do'kon": "Shop",
@@ -746,7 +794,7 @@ const TEXTS = {
 "Yopiq profil": "Private profile"
 }
 };
-const PATTERNS = {"ru": [{"re": "^Minimal olmos (\\d+) ta bo'lishi kerak$", "out": "Нужно минимум {0} алмазов"}, {"re": "^Bu mahsulot uchun (\\d+) ELO kerak$", "out": "Для этого товара нужен ELO {0}"}], "en": [{"re": "^Minimal olmos (\\d+) ta bo'lishi kerak$", "out": "You need at least {0} diamonds"}, {"re": "^Bu mahsulot uchun (\\d+) ELO kerak$", "out": "This item requires ELO {0}"}]};
+const PATTERNS = {"ru": [{"re": "^Minimal olmos (\\d+) ta bo'lishi kerak$", "out": "Нужно минимум {0} алмазов"}, {"re": "^Bu mahsulot uchun (\\d+) ELO kerak$", "out": "Для этого товара нужен ELO {0}"}, {"re": "^Javob kutilmoqda \\((\\d+)\\)$", "out": "Ожидание ответа ({0})"}, {"re": "^Javob berish uchun: (\\d+) soniya$", "out": "Ответить можно за: {0} сек"}, {"re": "^@(.+) revanch taklif qilmoqda$", "out": "@{0} предлагает реванш"}], "en": [{"re": "^Javob kutilmoqda \\((\\d+)\\)$", "out": "Waiting for reply ({0})"}, {"re": "^Javob berish uchun: (\\d+) soniya$", "out": "Time to respond: {0} s"}, {"re": "^@(.+) revanch taklif qilmoqda$", "out": "@{0} is offering a rematch"},{"re": "^Minimal olmos (\\d+) ta bo'lishi kerak$", "out": "You need at least {0} diamonds"}, {"re": "^Bu mahsulot uchun (\\d+) ELO kerak$", "out": "This item requires ELO {0}"}]};
 
 // ---- til (o'zbek / rus / ingliz) ----
 // Manba matn o'zbekcha; TEXTS dan tarjima olinadi. Ro'yxatga kirmagan matn o'zgarmaydi.
@@ -898,7 +946,144 @@ function toast(msg) {
   setTimeout(() => t.remove(), 2600);
 }
 
-function notify(n) { if (n) toast(NOTICE[n.kind] || ""); }
+function notify(n) {
+  if (!n) return;
+  if (n.kind === "rematch_declined") {
+    if (S.rev) { clearInterval(S.rev.t); S.rev.btn.disabled = false; S.rev.btn.textContent = "Revanch"; S.rev = null; }
+    return toast(NOTICE.rematch_declined);
+  }
+  toast(NOTICE[n.kind] || "");
+  if (n.game_id) showEndModal(n);
+}
+
+// ---- o'yin tugagach: revanch / keyingi raqib, revanch taklifiga javob ----
+function closeModal(id) {
+  const m = $(id);
+  if (!m) return;
+  clearInterval(m._timer);
+  m.remove();
+}
+
+function makeModal(id) {
+  closeModal(id);
+  const m = el("div", "modal");
+  m.id = id;
+  m.style.display = "flex";
+  m.style.alignItems = "center";
+  m.style.justifyContent = "center";
+  m.onclick = e => { if (e.target === m) closeModal(id); };
+  const c = el("div", "card");
+  c.style.width = "100%";
+  c.style.maxWidth = "340px";
+  c.style.textAlign = "center";
+  m.appendChild(c);
+  document.body.appendChild(m);
+  return c;
+}
+
+function showEndModal(n) {
+  if (S.endShown === n.game_id) return;
+  S.endShown = n.game_id;
+  const c = makeModal("end-modal");
+  c.appendChild(el("h2", "", NOTICE[n.kind] || ""));
+  if (n.reason && NOTICE[n.reason]) c.appendChild(el("div", "muted", NOTICE[n.reason]));
+  const row = el("div", "");
+  row.style.display = "flex";
+  row.style.gap = "8px";
+  row.style.marginTop = "14px";
+  const rb = el("button", "", "Revanch");
+  rb.style.flex = "1";
+  rb.onclick = () => requestRematch(n, rb);
+  const nb = el("button", "", "Keyingi raqib");
+  nb.style.flex = "1";
+  nb.onclick = () => nextOpponent(n);
+  row.appendChild(rb);
+  row.appendChild(nb);
+  c.appendChild(row);
+}
+
+async function requestRematch(n, btn) {
+  const base = "Revanch";
+  btn.disabled = true;
+  let left = 15;
+  btn.textContent = `Javob kutilmoqda (${left})`;
+  try {
+    const res = await api("/api/rematch", { method: "POST", body: { game_id: n.game_id } });
+    if (res.started) { closeModal("end-modal"); return refresh(); }
+  } catch (e) {
+    btn.disabled = false;
+    btn.textContent = base;
+    return toast(e.message);
+  }
+  const t = setInterval(() => {
+    left--;
+    if (left <= 0) {
+      clearInterval(t);
+      S.rev = null;
+      btn.disabled = false;
+      btn.textContent = base;
+      toast("Javob berilmadi");
+    } else {
+      btn.textContent = `Javob kutilmoqda (${left})`;
+    }
+  }, 1000);
+  S.rev = { btn, t };
+}
+
+function nextOpponent(n) {
+  closeModal("end-modal");
+  if (n.bot) {
+    S.tab = "home";
+    return refresh();
+  }
+  queue(n.stake);
+}
+
+function showRematchRequest(req) {
+  if (S.rematchReq === req.game_id && $("rematch-req-modal")) return;
+  S.rematchReq = req.game_id;
+  const c = makeModal("rematch-req-modal");
+  c.appendChild(el("h2", "", "Revanch taklifi"));
+  c.appendChild(el("div", "muted", "@" + req.nick + " revanch taklif qilmoqda"));
+  const cnt = el("div", "muted", "");
+  cnt.style.marginTop = "8px";
+  c.appendChild(cnt);
+  const row = el("div", "");
+  row.style.display = "flex";
+  row.style.gap = "8px";
+  row.style.marginTop = "14px";
+  const yes = el("button", "", "Qabul qilish");
+  yes.style.flex = "1";
+  const no = el("button", "", "Rad etish");
+  no.style.flex = "1";
+  row.appendChild(yes);
+  row.appendChild(no);
+  c.appendChild(row);
+
+  const modal = $("rematch-req-modal");
+  let left = Math.ceil(req.expires_in);
+  const finish = () => { closeModal("rematch-req-modal"); S.rematchReq = null; };
+  const tick = () => {
+    if (left <= 0) return finish();
+    cnt.textContent = `Javob berish uchun: ${left} soniya`;
+    left--;
+  };
+  tick();
+  modal._timer = setInterval(tick, 1000);
+
+  yes.onclick = async () => {
+    try { await api("/api/rematch/accept", { method: "POST", body: { game_id: req.game_id } }); }
+    catch (e) { toast(e.message); }
+    finish();
+    refresh();
+  };
+  no.onclick = async () => {
+    try { await api("/api/rematch/decline", { method: "POST", body: { game_id: req.game_id } }); }
+    catch (e) { toast(e.message); }
+    finish();
+    refresh();
+  };
+}
 
 // ---- sound ----
 // Musiqa va tovushlar fayl emas, brauzer ichida hosil qilinadi.
@@ -1281,6 +1466,14 @@ async function refresh() {
     setNavAvi(S.state.me);
   }
   notify(S.state.notice);
+  if (S.state.game) {
+    closeModal("end-modal");
+    closeModal("rematch-req-modal");
+    S.rematchReq = null;
+    if (S.rev) { clearInterval(S.rev.t); S.rev = null; }
+  }
+  if (S.state.rematch_request) showRematchRequest(S.state.rematch_request);
+  else if (S.rematchReq) { closeModal("rematch-req-modal"); S.rematchReq = null; }
   const beforeGame = S.prevGame;
   sfxForChange(S.prevGame, S.state.game);
   S.prevGame = S.state.game ? { board_n: countPieces(S.state.game.board), board: S.state.game.board, to_move: S.state.game.to_move, color: S.state.game.color } : null;
@@ -1350,7 +1543,9 @@ function renderGame(g) {
   const opp = g.opponent;
   $("opp-line").textContent = opp
     ? ("⚔ " + tr(opp.nick) + " (" + opp.elo + ")" + (opp.online ? " 🟢" : " ⚪")) : "";
-  $("clock").textContent = Math.max(0, Math.round(g.clock)) + " s";
+  S.clockEnd = Date.now() + g.clock * 1000;
+  S.clockMine = g.to_move === g.color;
+  updateClock();
   const myTurn = g.to_move === g.color;
   $("turn-line").textContent = myTurn ? "Sizning navbatingiz" : "Raqib yurishi kutilmoqda";
   const oppColor = g.color === "w" ? "b" : "w";
@@ -1358,6 +1553,37 @@ function renderGame(g) {
     ? "Raqib uzildi. Qaytmasa, 1 daqiqadan keyin siz yutasiz" : "";
   drawBoard(g);
 }
+
+// Yurish taymeri: 30 s dan yuqori yashil, 21–30 s sariq, 20 s va kam qizil.
+// Oxirgi 20 soniyada o'z navbatimizda har soniyada ogohlantiruvchi signal.
+function updateClock() {
+  const el0 = $("clock");
+  if (!el0 || !S.state || !S.state.game || !S.clockEnd) return;
+  const left = Math.max(0, Math.ceil((S.clockEnd - Date.now()) / 1000));
+  el0.textContent = left + " s";
+  const color = left > 30 ? "#2ecc71" : left > 20 ? "#f1c40f" : "#e74c3c";
+  el0.style.color = color;
+  const fill = $("tbar-fill");
+  if (fill) {
+    fill.style.width = Math.min(100, (left / 60) * 100) + "%";
+    fill.style.background = color;
+  }
+  if (S.clockMine && left > 0 && left <= 20) {
+    if (S.lastTickSec !== left) {
+      S.lastTickSec = left;
+      sfxTick(left <= 5);
+    }
+  } else {
+    S.lastTickSec = null;
+  }
+}
+
+function sfxTick(urgent) {
+  if (!soundOn()) return;
+  tone(urgent ? 1320 : 880, 120, urgent ? 0.1 : 0.07, "square");
+}
+
+setInterval(updateClock, 250);
 
 let lastBoardKey = null;
 function drawBoard(g) {
@@ -1676,7 +1902,12 @@ async function openProfile(tgId) {
       const h = el("div", "card");
       h.appendChild(el("h3", "", "O'yinlar tarixi"));
       for (const x of p.history.slice(0, 10)) {
-        const label = { win: "G'alaba", loss: "Mag'lubiyat", draw: "Durang" }[x.outcome];
+        const HIST = {
+          uz: { win: "G'alaba", loss: "Mag'lubiyat", draw: "Durang" },
+          ru: { win: "Победа", loss: "Поражение", draw: "Ничья" },
+          en: { win: "Win", loss: "Loss", draw: "Draw" },
+        };
+        const label = (HIST[LANG] || HIST.uz)[x.outcome];
         h.appendChild(el("div", "li", label + " · " + tf("stavka {0}", x.stake)));
       }
       box.appendChild(h);
@@ -1743,7 +1974,8 @@ async function loadRank() {
   const list = $("top-list"); list.innerHTML = "";
   data.top.forEach((u, i) => {
     const row = el("div", "li");
-    row.appendChild(el("div", "muted", String(i + 1)));
+    const medals = ["🥇", "🥈", "🥉"];
+    row.appendChild(el("div", "muted", i < 3 ? medals[i] : String(i + 1)));
     row.appendChild(avatarEl(u, true));
     const g = el("div", "grow");
     g.appendChild(el("div", "title", u.first_name + " " + u.last_name));
@@ -1988,8 +2220,12 @@ $("btn-friend-req").onclick = async () => {
 $("btn-chat-back").onclick = closeChat;
 $("btn-send").onclick = sendText;
 $("chat-input").addEventListener("keydown", e => { if (e.key === "Enter") sendText(); });
-$("btn-attach-photo").onclick = () => $("file-photo").click();
-$("btn-attach-video").onclick = () => $("file-video").click();
+$("btn-attach").onclick = e => { e.stopPropagation(); $("attach-menu").classList.toggle("hidden"); };
+$("pick-photo").onclick = () => { $("attach-menu").classList.add("hidden"); $("file-photo").click(); };
+$("pick-video").onclick = () => { $("attach-menu").classList.add("hidden"); $("file-video").click(); };
+document.addEventListener("click", e => {
+  if (!e.target.closest("#attach-menu") && e.target !== $("btn-attach")) $("attach-menu").classList.add("hidden");
+});
 $("file-photo").onchange = e => { const f = e.target.files[0]; if (f) sendFile("photo", f); e.target.value = ""; };
 $("file-video").onchange = e => { const f = e.target.files[0]; if (f) sendFile("video", f); e.target.value = ""; };
 const voice = $("btn-voice");

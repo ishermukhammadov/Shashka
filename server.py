@@ -59,6 +59,10 @@ def now():
 BOT_DELAY = 1.2          # bot yurishidan oldin kutish (sekund), real ko'rinishi uchun
 _bot_locks = {}
 
+REMATCH_WINDOW = 15      # raqib revanchga javob berish uchun soniya
+REMATCH = {}             # game_id -> {"from", "to", "until", "stake"}
+REMATCH_DECLINED = {}    # tg_id -> True, rad etilganini so'ragan o'yinchiga xabar uchun
+
 
 MAX_AVATAR = 5 * 1024 * 1024
 AVATAR_DIR = os.path.join(UPLOAD_DIR, "avatars")
@@ -205,7 +209,10 @@ def result_notice(g, tg_id, reason):
         kind = "win"
     else:
         kind = "loss"
-    return {"kind": kind, "reason": reason}
+    return {
+        "kind": kind, "reason": reason,
+        "game_id": g["id"], "stake": g["stake"], "bot": bot_color(g) is not None,
+    }
 
 
 def settle(g, winner, reason):
@@ -360,6 +367,17 @@ async def get_state(request):
         if g["status"] == "active":
             out["game"] = game_view(g, tg)
             return web.json_response(out)
+
+    if REMATCH_DECLINED.pop(tg, None):
+        out["notice"] = {"kind": "rematch_declined"}
+    pending = pending_rematch_for(tg)
+    if pending:
+        gid, r = pending
+        out["rematch_request"] = {
+            "game_id": gid,
+            "nick": db.get_user(r["from"])["nick"],
+            "expires_in": max(0, round(r["until"] - now(), 1)),
+        }
 
     q = db.get_queue(tg)
     if q:
@@ -522,6 +540,89 @@ async def resign(request):
         return web.json_response({"ok": True, "notice": result_notice(g, tg, g["reason"])})
     g = settle(g, game.opponent(color_of(g, tg)), "resign")
     return web.json_response({"ok": True, "notice": result_notice(g, tg, "resign")})
+
+
+def pending_rematch_for(tg_id):
+    """Active rematch request addressed to tg_id, or None. Drops expired requests."""
+    for gid, r in list(REMATCH.items()):
+        if now() > r["until"]:
+            REMATCH.pop(gid, None)
+            continue
+        if r["to"] == tg_id:
+            return gid, r
+    return None
+
+
+def _start_game(white_id, black_id, stake):
+    return db.create_game(white_id, black_id, stake, game.initial_board(), game.WHITE, now())
+
+
+async def rematch(request):
+    tg = request["tg"]["id"]
+    try:
+        gid = int((await request.json())["game_id"])
+    except (KeyError, TypeError, ValueError):
+        return err("Noto'g'ri so'rov", 400)
+    g = db.get_game(gid)
+    if not g or g["status"] != "finished" or tg not in (g["white"], g["black"]):
+        return err("O'yin topilmadi", 404)
+    if db.active_game(tg):
+        return err("Sizda faol o'yin bor", 409)
+    opp = g["black"] if tg == g["white"] else g["white"]
+
+    if bot_color(g) is not None:
+        my_color = random.choice([game.WHITE, game.BLACK])
+        white, black = (tg, opp) if my_color == game.WHITE else (opp, tg)
+        _start_game(white, black, 0)
+        return web.json_response({"ok": True, "started": True})
+
+    if db.active_game(opp):
+        return err("Raqib hozir boshqa o'yinda", 409)
+    if opp in db.blocked_either_way(tg):
+        return err("Bu o'yinchiga revanch yuborib bo'lmaydi", 403)
+    stake = g["stake"]
+    if db.get_user(tg)["diamonds"] < stake or db.get_user(opp)["diamonds"] < stake:
+        return err("Olmos yetarli emas", 403)
+    REMATCH[gid] = {"from": tg, "to": opp, "until": now() + REMATCH_WINDOW, "stake": stake}
+    return web.json_response({"ok": True, "started": False})
+
+
+async def rematch_accept(request):
+    tg = request["tg"]["id"]
+    try:
+        gid = int((await request.json())["game_id"])
+    except (KeyError, TypeError, ValueError):
+        return err("Noto'g'ri so'rov", 400)
+    r = REMATCH.get(gid)
+    if not r or r["to"] != tg or now() > r["until"]:
+        REMATCH.pop(gid, None)
+        return err("Revanch muddati tugagan", 410)
+    if db.active_game(tg) or db.active_game(r["from"]):
+        REMATCH.pop(gid, None)
+        return err("Faol o'yin bor, revanch bekor qilindi", 409)
+    stake = r["stake"]
+    if db.get_user(tg)["diamonds"] < stake or db.get_user(r["from"])["diamonds"] < stake:
+        REMATCH.pop(gid, None)
+        return err("Olmos yetarli emas", 403)
+    REMATCH.pop(gid, None)
+    db.add_olmos(tg, -stake)
+    db.add_olmos(r["from"], -stake)
+    white, black = (tg, r["from"]) if random.random() < 0.5 else (r["from"], tg)
+    _start_game(white, black, stake)
+    return web.json_response({"ok": True})
+
+
+async def rematch_decline(request):
+    tg = request["tg"]["id"]
+    try:
+        gid = int((await request.json())["game_id"])
+    except (KeyError, TypeError, ValueError):
+        return err("Noto'g'ri so'rov", 400)
+    r = REMATCH.get(gid)
+    if r and r["to"] == tg:
+        REMATCH.pop(gid, None)
+        REMATCH_DECLINED[r["from"]] = True
+    return web.json_response({"ok": True})
 
 
 async def leaderboard(request):
@@ -987,6 +1088,9 @@ def make_app(bot_token, bot=None, bot_username=""):
     r.add_delete("/api/queue", leave_queue)
     r.add_post("/api/move", move)
     r.add_post("/api/resign", resign)
+    r.add_post("/api/rematch", rematch)
+    r.add_post("/api/rematch/accept", rematch_accept)
+    r.add_post("/api/rematch/decline", rematch_decline)
     r.add_get("/api/leaderboard", leaderboard)
     r.add_patch("/api/settings", settings)
     r.add_post("/api/avatar", set_avatar)
