@@ -178,7 +178,14 @@ def game_view(g, tg_id):
     w_user = db.get_user(g["white"])
     b_user = db.get_user(g["black"])
     opp_seen = g[COLOR_OF_FIELD[game.opponent(my_color)]]
+    incoming = None
+    if opp_id and opp_id > 0:
+        for m in reversed(db.conversation(tg_id, opp_id, 20)):
+            if m["from_id"] == opp_id:
+                incoming = {"id": m["id"], "kind": m["kind"], "body": m["body"]}
+                break
     return {
+        "incoming": incoming,
         "id": g["id"],
         "color": my_color,
         "stake": g["stake"],
