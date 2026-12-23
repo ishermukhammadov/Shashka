@@ -366,6 +366,8 @@ def finish_game(game_id, result, reason, elo_white, elo_black):
 
 def finished_games(tg_id, limit=20):
     return _all(
-        "SELECT * FROM games WHERE status = 'finished' AND (white = ? OR black = ?) ORDER BY id DESC LIMIT ?",
+        # Botga qarshi o'yinlar tarix va statistikaga kirmaydi (botlar ID si manfiy)
+        "SELECT * FROM games WHERE status = 'finished' AND white > 0 AND black > 0 "
+        "AND (white = ? OR black = ?) ORDER BY id DESC LIMIT ?",
         (tg_id, tg_id, limit),
     )
