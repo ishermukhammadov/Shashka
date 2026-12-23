@@ -9,6 +9,7 @@
 :root{--bg:#0a0a0b;--fg:#f3e3b0;--card:#141317;--accent:#d4af37;--muted:#9c8c5c;--danger:#c0392b;--ok:#2e9e5b;--line:#2d2716;--btn-fg:#140f03;--grad:linear-gradient(135deg,#f7dc83,#c99a2e 60%,#8a6418);--field:#0f0e11;--field-line:#6b5a2a}
 :root.day{--bg:#f7f1e3;--fg:#1b1407;--card:#ffffff;--accent:#b8860b;--muted:#7a6a45;--line:#e6dcc4;--btn-fg:#ffffff;--grad:linear-gradient(135deg,#d4a72c,#9a6f12);--field:#fffdf6;--field-line:#cdb97a}
 *{box-sizing:border-box}
+html,body{overflow-x:hidden}
 body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg);min-height:100vh;padding-bottom:96px}
 main{padding:14px;max-width:480px;margin:0 auto}
 h2{margin:8px 0 14px;font-size:22px;color:var(--accent);letter-spacing:.5px}
@@ -48,7 +49,7 @@ nav .avi{overflow:hidden}
 .toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 16px;border-radius:10px;z-index:20;max-width:90vw;text-align:center}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10;overflow:auto;padding:14px}
 .modal>.box{background:var(--bg);max-width:480px;margin:20px auto;border-radius:16px;padding:14px}
-.board{--light:#f0d9b5;--dark:#b58863;display:grid;grid-template-columns:repeat(8,1fr);width:min(94vw,440px);aspect-ratio:1;margin:8px auto;border:4px solid #5a3e2b;border-radius:4px;overflow:hidden}
+.board{--light:#f0d9b5;--dark:#b58863;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);box-sizing:border-box;width:min(94vw,440px);height:min(94vw,440px);margin:8px auto;border:4px solid #5a3e2b;border-radius:4px;overflow:hidden;contain:layout paint size}
 .sq{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .sq.light{background:var(--light)}
 .sq.dark{background:var(--dark)}
@@ -66,8 +67,8 @@ nav .avi{overflow:hidden}
 @keyframes spark{from{transform:rotate(var(--a)) translateX(0);opacity:1}to{transform:rotate(var(--a)) translateX(var(--d));opacity:0}}
 .sq.fx-glow{animation:glow .9s ease-out}
 @keyframes glow{0%{box-shadow:inset 0 0 0 0 rgba(255,214,107,0)}30%{box-shadow:inset 0 0 0 3px rgba(255,214,107,.9),0 0 18px rgba(255,200,80,.8)}100%{box-shadow:inset 0 0 0 0 rgba(255,214,107,0)}}
-.piece.fx-land{animation:land .45s ease-out}
-@keyframes land{0%{transform:scale(.55)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.piece.fx-land{animation:land .6s ease-out}
+@keyframes land{0%{box-shadow:0 0 0 0 rgba(255,214,107,.95),0 5px 8px rgba(0,0,0,.5)}100%{box-shadow:0 0 0 14px rgba(255,214,107,0),0 5px 8px rgba(0,0,0,.5)}}
 #fx-banner{position:fixed;left:0;right:0;top:36%;text-align:center;pointer-events:none;z-index:20;font-weight:900;font-size:clamp(26px,8vw,40px);background:linear-gradient(#fff3b0,#d4af37 55%,#8a6418);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #000) drop-shadow(0 0 10px rgba(255,190,60,.6));animation:banner 1.3s ease-out forwards}
 @keyframes banner{0%{transform:scale(.4);opacity:0}20%{transform:scale(1.12);opacity:1}35%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-24px)}}
 .piece.dama::after{content:"♛";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(14px,4vw,24px);color:#d4af37;text-shadow:0 0 3px #000}
