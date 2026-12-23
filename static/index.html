@@ -1430,6 +1430,7 @@ function currentScreen() {
 
 function route() {
   const scr = currentScreen();
+  if (scr !== "settings") S.settingsShown = false;
   for (const s of ["register", "home", "search", "game", "friends", "chat", "rank", "shop", "settings"]) {
     $("scr-" + s).classList.toggle("hidden", s !== scr);
   }
@@ -2058,6 +2059,8 @@ async function shopCall(path, id) {
 // ---- settings ----
 function fillSettings() {
   if (!S.state || !S.state.me) return;
+  if (S.settingsShown) return;
+  S.settingsShown = true;
   const me = S.state.me;
   $("s-theme").value = me.theme;
   $("s-lang").value = me.lang;
