@@ -12,8 +12,12 @@
     <circle cx="420" cy="220" r="34" fill="none" stroke="#0f1620" stroke-width="8"/>
   </g>
   <!-- o'ngda: matn -->
-  <text x="640" y="330" font-family="DejaVu Sans, Arial, sans-serif" font-size="96" font-weight="700" fill="#e8eef7">Shashka 24</text>
-  <text x="645" y="400" font-family="DejaVu Sans, Arial, sans-serif" font-size="36" fill="#8fa3b8">Real odamlar bilan shashka</text>
-  <rect x="645" y="440" width="260" height="2" fill="#2a4a6b"/>
-  <text x="645" y="500" font-family="DejaVu Sans, Arial, sans-serif" font-size="30" fill="#5fb3ff">O'ynash uchun pastdagi tugmani bosing</text>
+  <text x="640" y="250" font-family="DejaVu Sans, Arial, sans-serif" font-size="88" font-weight="700" fill="#e8eef7">Shashka 24</text>
+  <text x="645" y="305" font-family="DejaVu Sans, Arial, sans-serif" font-size="32" fill="#8fa3b8">Real odamlar bilan shashka</text>
+  <rect x="645" y="333" width="260" height="2" fill="#2a4a6b"/>
+  <text x="645" y="385" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" fill="#e8eef7">• Real odamlarga qarshi o'yin</text>
+  <text x="645" y="425" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" fill="#e8eef7">• ELO reytingi va reyting jadvali</text>
+  <text x="645" y="465" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" fill="#e8eef7">• Olmos yig'ib do'konda xarid qiling</text>
+  <text x="645" y="505" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" fill="#e8eef7">• Do'stlar bilan chat va o'yin</text>
+  <text x="645" y="580" font-family="DejaVu Sans, Arial, sans-serif" font-size="30" fill="#5fb3ff">O'ynash uchun pastdagi tugmani bosing</text>
 </svg>
