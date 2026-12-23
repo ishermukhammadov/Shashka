@@ -291,12 +291,8 @@ nav .avi{width:26px;height:26px;border-radius:50%;background:var(--line);display
       </select>
       <label>Ovoz</label>
       <label class="switch"><input type="checkbox" id="s-sound"><span class="track"></span></label>
-      <label>Profil yopiq (500 💎, do'kondan sotib olinadi)</label>
-      <select id="s-private">
-        <option value="0">Yo'q</option>
-        <option value="1">Ha</option>
-      </select>
       <button id="btn-save-settings">Saqlash</button>
+      <button id="btn-support" class="secondary" style="margin-top:10px">Qo'llab-quvvatlash</button>
     </div>
   </section>
 </main>
@@ -397,6 +393,7 @@ const TEXTS = {
 "Reyting": "Рейтинг",
 "Ro'yxatdan o'tish": "Регистрация",
 "Saqlash": "Сохранить",
+"Qo'llab-quvvatlash": "Поддержка",
 "So'rov": "Запрос",
 "Sozlamalar": "Настройки",
 "Sozlash": "Настройки",
@@ -592,6 +589,7 @@ const TEXTS = {
 "Reyting": "Rating",
 "Ro'yxatdan o'tish": "Sign up",
 "Saqlash": "Save",
+"Qo'llab-quvvatlash": "Support",
 "So'rov": "Request",
 "Sozlamalar": "Settings",
 "Sozlash": "Settings",
@@ -1833,7 +1831,6 @@ function fillSettings() {
   $("s-theme").value = me.theme;
   $("s-lang").value = me.lang;
   $("s-sound").checked = !!me.sound;
-  $("s-private").value = me.private ? "1" : "0";
 }
 
 // ---- register ----
@@ -2001,13 +1998,17 @@ voice.addEventListener("pointerdown", e => { e.preventDefault(); startVoice(); }
 voice.addEventListener("pointerup", stopVoice);
 voice.addEventListener("pointerleave", stopVoice);
 
+$("btn-support").onclick = () => {
+  const url = "https://t.me/ishermukhammadov";
+  if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
+  else window.open(url, "_blank");
+};
 $("btn-save-settings").onclick = async () => {
   try {
     await api("/api/settings", { method: "PATCH", body: {
       theme: $("s-theme").value,
       lang: $("s-lang").value,
       sound: $("s-sound").checked,
-      private: $("s-private").value === "1",
     }});
     S.syncedLang = $("s-lang").value;
     setLang(S.syncedLang);
