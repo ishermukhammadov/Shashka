@@ -5,7 +5,7 @@ import os
 
 from aiogram import Bot, Dispatcher
 from aiogram.filters import CommandObject, CommandStart
-from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, Message, WebAppInfo
+from aiogram.types import FSInputFile, InlineKeyboardButton, InlineKeyboardMarkup, Message, WebAppInfo
 from aiohttp import web
 
 import db
@@ -17,6 +17,7 @@ WEBAPP_URL = os.environ.get("WEBAPP_URL") or os.environ.get("RENDER_EXTERNAL_URL
 if not WEBAPP_URL:
     raise SystemExit("Set WEBAPP_URL (public https URL of this app)")
 PORT = int(os.environ.get("PORT", "8080"))
+LOGO_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "logo.png")
 
 dp = Dispatcher()
 
@@ -33,7 +34,7 @@ async def start(message: Message, command: CommandObject):
     keyboard = InlineKeyboardMarkup(
         inline_keyboard=[[InlineKeyboardButton(text="O'ynash", web_app=WebAppInfo(url=WEBAPP_URL))]]
     )
-    await message.answer("Shashka o'yiniga xush kelibsiz!", reply_markup=keyboard)
+    await message.answer_photo(FSInputFile(LOGO_PATH), caption="Shashka o'yiniga xush kelibsiz!", reply_markup=keyboard)
 
 
 async def main():
