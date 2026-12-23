@@ -2,6 +2,8 @@
 import asyncio
 import logging
 import os
+import time
+from datetime import datetime, timedelta, timezone
 
 from aiogram import Bot, Dispatcher, F
 from aiogram.exceptions import TelegramRetryAfter
@@ -81,6 +83,24 @@ async def broadcast(message: Message, bot: Bot):
         InlineKeyboardButton(text="❌ Bekor qilish", callback_data="bc:c"),
     ]])
     await message.answer(f"Yuqoridagi xabar {total} ta foydalanuvchiga yuboriladi. Tasdiqlaysizmi?", reply_markup=keyboard)
+
+
+@dp.message(Command("stats"))
+async def stats(message: Message):
+    if message.from_user.id not in ADMIN_IDS:
+        return
+    tz = timezone(timedelta(hours=5))  # Toshkent vaqti
+    today = datetime.now(tz).replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
+    s = db.stats(online_after=time.time() - server.ONLINE_WINDOW, today_start=today)
+    await message.answer(
+        "📊 Statistika\n"
+        f"Foydalanuvchilar: {s['users']}\n"
+        f"Hozir onlayn: {s['online']}\n"
+        f"O'ynayotganlar: {s['playing']} o'yinchi ({s['games']} ta o'yin)\n"
+        f"Qidiruvdagilar: {s['queued']}\n"
+        f"Bugun ro'yxatdan o'tganlar: {s['new_today']}\n"
+        f"Bugun faol bo'lganlar: {s['active_today']}"
+    )
 
 
 @dp.callback_query(F.data.startswith("bc:"))

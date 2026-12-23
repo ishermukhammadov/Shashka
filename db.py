@@ -187,6 +187,20 @@ def leaderboard(limit=100):
     )
 
 
+def stats(online_after, today_start):
+    """Admin statistikasi. Real foydalanuvchilar (tg_id > 0) bo'yicha."""
+    users = _one("SELECT COUNT(*) AS n FROM users WHERE tg_id > 0")["n"]
+    online = _one("SELECT COUNT(*) AS n FROM users WHERE tg_id > 0 AND last_seen >= ?", (online_after,))["n"]
+    new_today = _one("SELECT COUNT(*) AS n FROM users WHERE tg_id > 0 AND created_at >= ?", (today_start,))["n"]
+    active_today = _one("SELECT COUNT(*) AS n FROM users WHERE tg_id > 0 AND last_seen >= ?", (today_start,))["n"]
+    queued = _one("SELECT COUNT(*) AS n FROM queue")["n"]
+    # Faol o'yinlar: faqat real odamlar o'rtasidagi (bot o'yinlari hisobga olinmaydi)
+    live = _all("SELECT white, black FROM games WHERE status = 'active' AND white > 0 AND black > 0")
+    players = sum((g["white"] > 0) + (g["black"] > 0) for g in live)
+    return {"users": users, "online": online, "playing": players, "games": len(live),
+            "queued": queued, "new_today": new_today, "active_today": active_today}
+
+
 def all_user_ids():
     """Barcha haqiqiy foydalanuvchilarning tg_id si (botlar, manfiy ID, kiradi emas)."""
     return [r["tg_id"] for r in _all("SELECT tg_id FROM users WHERE tg_id > 0")]
