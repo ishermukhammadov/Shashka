@@ -65,20 +65,8 @@ nav .avi{overflow:hidden}
 @keyframes ringpulse{0%{opacity:0;box-shadow:0 0 0 rgba(80,200,255,0)}30%{opacity:1}100%{opacity:0;box-shadow:0 0 18px rgba(80,200,255,.9)}}
 .sq.target::before{content:"";position:absolute;width:26%;height:26%;border-radius:50%;background:rgba(120,220,255,.85);box-shadow:0 0 8px #7fe0ff}
 .piece{width:76%;height:76%;border-radius:50%;position:relative;border:0;
-  box-shadow:0 1px 0 color-mix(in srgb,var(--pc,#888) 78%,#000),0 2px 0 color-mix(in srgb,var(--pc,#888) 62%,#000),0 3px 0 color-mix(in srgb,var(--pc,#888) 46%,#000),0 4px 0 color-mix(in srgb,var(--pc,#888) 32%,#000),0 8px 12px rgba(0,0,0,.45)}
-.piece::before{content:"";position:absolute;inset:16%;border-radius:50%;border:2px solid rgba(255,255,255,.28);box-shadow:inset 0 -1px 2px rgba(0,0,0,.35),0 1px 0 rgba(0,0,0,.12)}
-.piece.dama::before{border-color:rgba(212,175,55,.75)}
-#board .burst{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:visible}
-#board .burst b{position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle,rgba(255,220,120,.95),rgba(255,120,0,0) 70%);animation:flash .5s ease-out forwards}
-#board .burst i{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#ffd66b;box-shadow:0 0 8px #ffb300;animation:spark .7s ease-out forwards}
-@keyframes flash{from{transform:scale(.3);opacity:1}to{transform:scale(1.7);opacity:0}}
-@keyframes spark{from{transform:rotate(var(--a)) translateX(0);opacity:1}to{transform:rotate(var(--a)) translateX(var(--d));opacity:0}}
-.sq.fx-glow{animation:glow .9s ease-out}
-@keyframes glow{0%{box-shadow:inset 0 0 0 0 rgba(255,214,107,0)}30%{box-shadow:inset 0 0 0 3px rgba(255,214,107,.9),0 0 18px rgba(255,200,80,.8)}100%{box-shadow:inset 0 0 0 0 rgba(255,214,107,0)}}
-.piece.fx-land{animation:land .6s ease-out}
-@keyframes land{0%{box-shadow:0 0 0 0 rgba(255,214,107,.95),0 5px 8px rgba(0,0,0,.5)}100%{box-shadow:0 0 0 14px rgba(255,214,107,0),0 5px 8px rgba(0,0,0,.5)}}
-#fx-banner{position:fixed;left:0;right:0;top:36%;text-align:center;pointer-events:none;z-index:20;font-weight:900;font-size:clamp(26px,8vw,40px);background:linear-gradient(#fff3b0,#d4af37 55%,#8a6418);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #000) drop-shadow(0 0 10px rgba(255,190,60,.6));animation:banner 1.3s ease-out forwards}
-@keyframes banner{0%{transform:scale(.4);opacity:0}20%{transform:scale(1.12);opacity:1}35%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-24px)}}
+  box-shadow:0 1px 0 color-mix(in srgb,var(--pc,#888) 80%,#000),0 2px 0 color-mix(in srgb,var(--pc,#888) 64%,#000),0 3px 0 color-mix(in srgb,var(--pc,#888) 50%,#000),0 4px 0 color-mix(in srgb,var(--pc,#888) 38%,#000),0 5px 0 color-mix(in srgb,var(--pc,#888) 28%,#000),0 9px 14px rgba(0,0,0,.5),inset 0 2px 2px rgba(255,255,255,.35),inset 0 -3px 4px rgba(0,0,0,.35)}
+.piece::before{content:"";position:absolute;inset:22%;border-radius:50%;border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 1px rgba(0,0,0,.25),0 1px 0 rgba(255,255,255,.12)}
 .piece.dama::after{content:"♛";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(14px,4vw,24px);color:#d4af37;text-shadow:0 0 3px #000}
 .status{display:flex;justify-content:space-between;align-items:center;margin:6px 4px;font-size:14px;gap:8px}
 .hidden{display:none!important}
@@ -1297,7 +1285,8 @@ function drawBoard(g) {
         const isWhite = piece.toLowerCase() === "w";
         const p = el("div", "piece" + (piece === piece.toUpperCase() ? " dama" : ""));
         const color = isWhite ? g.piece_colors.w : g.piece_colors.b;
-        p.style.background = `radial-gradient(circle at 35% 30%, rgba(255,255,255,.55), ${color} 62%)`;
+        // yuqori yuz: konsentrik halqalar + yorug'lik; rang ${color}
+        p.style.background = `repeating-radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 0 7px, rgba(0,0,0,.13) 8px 9px, rgba(255,255,255,.10) 10px 11px, rgba(0,0,0,0) 12px 17px), radial-gradient(circle at 35% 28%, rgba(255,255,255,.6), ${color} 60%, color-mix(in srgb, ${color} 70%, #000) 100%)`;
         p.style.setProperty("--pc", color);
         sq.appendChild(p);
       }
