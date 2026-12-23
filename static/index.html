@@ -959,10 +959,12 @@ function noiseBurst(freq, ms, vol, q, when) {
 // Tugma bosilganda: yengil "klik"
 function sfxClick() { if (soundOn()) noiseBurst(2200, 40, 0.22, 8); }
 // Yurish: yog'och taxtaga yumshoq "tok"
+// Shaxmat donasi qo'yilgandagidek: yog'och tegish + korpus rezonansi
 function sfxMove() {
   if (!soundOn()) return;
-  noiseBurst(1400, 70, 0.45, 5);
-  tone(240, 90, 0.05, "triangle", 0);
+  noiseBurst(900, 28, 0.5, 2.5);
+  tone(330, 180, 0.07, "sine", 0);
+  tone(520, 90, 0.03, "triangle", 0.004);
 }
 // Shashka olish: qattiq "tak-tak", n marta (ko'p yutishda ketma-ket)
 function sfxCapture(n) {
@@ -1134,8 +1136,13 @@ function glide(fx) {
     frames.push({ offset: (k - 0.5) / n, transform: tr(mid, lift, 1.14) });
     frames.push({ offset: k / n, transform: tr(pos(pts[k]), 0, 1) });
   }
-  const ms = 380 * n + 40;
-  const anim = ghost.animate(frames, { duration: ms, easing: "ease-in-out", fill: "forwards" });
+  const plain = fx.captured.length === 0;
+  const ms = plain ? 480 : 380 * n + 40;
+  const anim = ghost.animate(frames, {
+    duration: ms,
+    easing: plain ? "cubic-bezier(.3,.7,.2,1)" : "ease-in-out",
+    fill: "forwards",
+  });
   anim.onfinish = () => { ghost.remove(); piece.style.opacity = ""; };
   return ms;
 }
@@ -1146,6 +1153,7 @@ function playFx(fx) {
   const n = fx.captured.length;
   fx.captured.forEach(([r, c], i) => setTimeout(() => burst(r, c), hasGlide ? 380 * (i + 1) - 120 : i * 180));
   setTimeout(() => {
+    if (!n) sfxMove();   // oddiy yurish: tosh joyiga tushganda
     if (fx.dest) {
       const sq = fxSquare(fx.dest[0], fx.dest[1]);
       if (sq) {
@@ -1254,7 +1262,6 @@ function sfxForChange(prev, cur) {
   if (!prev || !cur) return;
   const n = countPieces(cur.board);
   if (n < prev.board_n) return sfxCapture(prev.board_n - n);
-  if (prev.to_move !== cur.to_move) sfxMove();
 }
 
 async function refresh() {
