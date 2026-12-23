@@ -53,8 +53,17 @@ nav .avi{overflow:hidden}
 .sq{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .sq.light{background:var(--light)}
 .sq.dark{background:var(--dark)}
-.sq.sel{box-shadow:inset 0 0 0 4px #4caf50}
-.sq.target::before{content:"";position:absolute;width:26%;height:26%;border-radius:50%;background:rgba(40,160,70,.8)}
+.sq.sel{box-shadow:inset 0 0 0 2px rgba(120,220,255,.85),inset 0 0 18px rgba(80,200,255,.45)}
+.selfx{position:absolute;inset:0;pointer-events:none;z-index:2}
+.selfx .ring{position:absolute;left:14%;top:14%;width:72%;height:72%;border-radius:50%;border:2px solid rgba(140,225,255,.95);box-shadow:0 0 10px rgba(80,200,255,.9),inset 0 0 8px rgba(80,200,255,.6);animation:ringpulse 1.6s ease-out infinite}
+.selfx .ring.r2{left:6%;top:6%;width:88%;height:88%;border-width:1px;opacity:.5;animation-delay:.8s}
+.selfx .corner{position:absolute;width:18%;height:18%;border:3px solid #8fe6ff;filter:drop-shadow(0 0 4px #3cc8ff)}
+.selfx .corner.tl{left:4%;top:4%;border-right:0;border-bottom:0}
+.selfx .corner.tr{right:4%;top:4%;border-left:0;border-bottom:0}
+.selfx .corner.bl{left:4%;bottom:4%;border-right:0;border-top:0}
+.selfx .corner.br{right:4%;bottom:4%;border-left:0;border-top:0}
+@keyframes ringpulse{0%{opacity:0;box-shadow:0 0 0 rgba(80,200,255,0)}30%{opacity:1}100%{opacity:0;box-shadow:0 0 18px rgba(80,200,255,.9)}}
+.sq.target::before{content:"";position:absolute;width:26%;height:26%;border-radius:50%;background:rgba(120,220,255,.85);box-shadow:0 0 8px #7fe0ff}
 .piece{width:76%;height:76%;border-radius:50%;position:relative;
   box-shadow:0 5px 8px rgba(0,0,0,.5),inset 0 -5px 8px rgba(0,0,0,.35),inset 0 3px 5px rgba(255,255,255,.3);
   border:2px solid rgba(0,0,0,.35)}
@@ -542,6 +551,13 @@ function computeFx(before, cur) {
   if (!dest && !captured.length) return null;
   return { dest, captured };
 }
+function selectionFx() {
+  const f = el("div", "selfx");
+  f.appendChild(el("span", "ring"));
+  f.appendChild(el("span", "ring r2"));
+  for (const k of ["tl", "tr", "bl", "br"]) f.appendChild(el("span", "corner " + k));
+  return f;
+}
 function fxSquare(r, c) {
   return $("board").querySelector(`[data-r="${r}"][data-c="${c}"]`);
 }
@@ -768,7 +784,11 @@ function renderGame(g) {
   drawBoard(g);
 }
 
+let lastBoardKey = null;
 function drawBoard(g) {
+  const key = JSON.stringify([g.board, g.to_move, g.color, S.sel, S.path, g.moves.length]);
+  if (key === lastBoardKey && !S.fxPending) return;
+  lastBoardKey = key;
   const board = $("board");
   board.innerHTML = "";
   board.style.setProperty("--light", g.board_colors[0]);
@@ -792,7 +812,10 @@ function drawBoard(g) {
       const sq = el("div", "sq " + ((r + c) % 2 === 1 ? "dark" : "light"));
       sq.dataset.r = r;
       sq.dataset.c = c;
-      if (S.sel && S.sel[0] === r && S.sel[1] === c) sq.classList.add("sel");
+      if (S.sel && S.sel[0] === r && S.sel[1] === c) {
+        sq.classList.add("sel");
+        sq.appendChild(selectionFx());
+      }
       if (targets.has(r + "," + c)) sq.classList.add("target");
       const piece = g.board[r][c];
       if (piece) {
