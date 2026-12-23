@@ -1057,9 +1057,9 @@ function playFx(fx) {
   }
   const n = fx.captured.length;
   fx.captured.forEach(([r, c], i) => setTimeout(() => burst(r, c), i * 180));
-  if (n === 1) banner("YUTISH!");
-  else if (n === 2) banner("x2! DOUBLE CAPTURE");
-  else if (n > 2) banner("+" + n + " " + tr("COMBO!"));
+  if (n === 1) banner("Nice");
+  else if (n === 2) banner("Super");
+  else if (n > 2) banner("Epic");
 }
 
 function countPieces(board) {
