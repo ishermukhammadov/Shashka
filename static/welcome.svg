@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect width="1280" height="720" fill="#0f1620"/>
+  <!-- chapda: logo -->
+  <g transform="translate(80,140) scale(0.9)">
+    <rect x="120" y="120" width="200" height="200" fill="#e8eef7"/>
+    <rect x="320" y="120" width="200" height="200" fill="#2a4a6b"/>
+    <rect x="120" y="320" width="200" height="200" fill="#2a4a6b"/>
+    <rect x="320" y="320" width="200" height="200" fill="#e8eef7"/>
+    <circle cx="220" cy="420" r="70" fill="#ffffff"/>
+    <circle cx="220" cy="420" r="34" fill="none" stroke="#0f1620" stroke-width="8"/>
+    <circle cx="420" cy="220" r="70" fill="#5fb3ff"/>
+    <circle cx="420" cy="220" r="34" fill="none" stroke="#0f1620" stroke-width="8"/>
+  </g>
+  <!-- o'ngda: matn -->
+  <text x="640" y="330" font-family="DejaVu Sans, Arial, sans-serif" font-size="96" font-weight="700" fill="#e8eef7">Shashka 24</text>
+  <text x="645" y="400" font-family="DejaVu Sans, Arial, sans-serif" font-size="36" fill="#8fa3b8">Real odamlar bilan shashka</text>
+  <rect x="645" y="440" width="260" height="2" fill="#2a4a6b"/>
+  <text x="645" y="500" font-family="DejaVu Sans, Arial, sans-serif" font-size="30" fill="#5fb3ff">O'ynash uchun pastdagi tugmani bosing</text>
+</svg>

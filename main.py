@@ -21,6 +21,7 @@ if not WEBAPP_URL:
     raise SystemExit("Set WEBAPP_URL (public https URL of this app)")
 PORT = int(os.environ.get("PORT", "8080"))
 LOGO_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "logo.png")
+WELCOME_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "welcome.png")
 # Adminlar (vergul bilan ajratilgan Telegram ID lar). /broadcast faqat ularga ishlaydi.
 ADMIN_IDS = {int(x) for x in os.environ.get("ADMIN_IDS", "7909186685").split(",") if x.strip().isdigit()}
 BROADCAST_DELAY = 0.05  # sekundiga ~20 xabar, Telegram limitidan past
@@ -129,7 +130,7 @@ async def start(message: Message, command: CommandObject):
     keyboard = InlineKeyboardMarkup(
         inline_keyboard=[[InlineKeyboardButton(text="O'ynash", web_app=WebAppInfo(url=WEBAPP_URL), style="primary")]]
     )
-    await message.answer_photo(FSInputFile(LOGO_PATH), caption=None, reply_markup=keyboard)
+    await message.answer_photo(FSInputFile(WELCOME_PATH), caption=None, reply_markup=keyboard)
 
 
 async def main():

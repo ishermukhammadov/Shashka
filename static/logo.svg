@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640">
+  <rect width="640" height="640" fill="#0f1620"/>
+  <!-- 2x2 shashka taxtasi -->
+  <rect x="120" y="120" width="200" height="200" fill="#e8eef7"/>
+  <rect x="320" y="120" width="200" height="200" fill="#2a4a6b"/>
+  <rect x="120" y="320" width="200" height="200" fill="#2a4a6b"/>
+  <rect x="320" y="320" width="200" height="200" fill="#e8eef7"/>
+  <!-- toshlar -->
+  <circle cx="220" cy="420" r="70" fill="#ffffff"/>
+  <circle cx="220" cy="420" r="34" fill="none" stroke="#0f1620" stroke-width="8"/>
+  <circle cx="420" cy="220" r="70" fill="#5fb3ff"/>
+  <circle cx="420" cy="220" r="34" fill="none" stroke="#0f1620" stroke-width="8"/>
+</svg>
