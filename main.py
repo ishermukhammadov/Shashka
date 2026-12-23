@@ -34,7 +34,7 @@ async def start(message: Message, command: CommandObject):
     keyboard = InlineKeyboardMarkup(
         inline_keyboard=[[InlineKeyboardButton(text="O'ynash", web_app=WebAppInfo(url=WEBAPP_URL), style="primary")]]
     )
-    await message.answer_photo(FSInputFile(LOGO_PATH), caption="Shashka o'yiniga xush kelibsiz!", reply_markup=keyboard)
+    await message.answer_photo(FSInputFile(LOGO_PATH), caption=None, reply_markup=keyboard)
 
 
 async def main():
