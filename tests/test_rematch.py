@@ -97,4 +97,5 @@ async def main():
         print("OK guard path")
     print("ALL OK")
 
-asyncio.run(main())
+if __name__ == "__main__":
+    asyncio.run(main())

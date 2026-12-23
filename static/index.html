@@ -122,6 +122,7 @@ nav .avi{overflow:hidden}
 .attach-menu button{border-radius:0;margin:0;text-align:left;padding:12px 16px;background:transparent;border:0;width:100%}
 .icon-btn{width:42px;height:42px;min-width:42px;border-radius:50%;padding:0;margin:0;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;background:rgba(51,144,236,.16);color:#3390ec;border:0}
 .icon-btn:active{transform:scale(.96)}
+.game-actions{display:inline-flex;align-items:center;gap:8px}
 #scr-chat > .row:last-child > button{width:40px;height:40px;border-radius:50%;padding:0;margin:0;flex:0 0 auto}
 #scr-chat #chat-input{flex:1;min-width:0;height:42px;border-radius:21px;padding:0 16px;margin:0}
 .bubble img,.bubble video{max-width:100%;border-radius:8px;display:block}
@@ -226,7 +227,10 @@ nav .avi{width:26px;height:26px;border-radius:50%;background:var(--line);display
     <div class="board" id="board"></div>
     <div class="status">
       <span id="turn-line"></span>
-      <button class="danger small" id="btn-resign">Taslim bo'lish</button>
+      <span class="game-actions">
+        <button class="icon-btn hidden" id="btn-game-chat" aria-label="Chat"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+        <button class="danger small" id="btn-resign">Taslim bo'lish</button>
+      </span>
     </div>
   </section>
 
@@ -1424,9 +1428,9 @@ window.addEventListener("resize", () => { if (snowRaf) resizeSnow(); });
 function currentScreen() {
   const st = S.state;
   if (!st.registered) return "register";
+  if (S.chatWith) return "chat";
   if (st.game) return "game";
   if (st.search) return "search";
-  if (S.chatWith) return "chat";
   return S.tab;
 }
 
@@ -1548,6 +1552,7 @@ function renderGame(g) {
     ? ("⚔ " + tr(opp.nick) + " (" + opp.elo + ")" + (opp.online ? " 🟢" : " ⚪")) : "";
   S.clockEnd = Date.now() + g.clock * 1000;
   S.clockMine = g.to_move === g.color;
+  $("btn-game-chat").classList.toggle("hidden", !(g.opponent && g.opponent.tg_id > 0));
   updateClock();
   const myTurn = g.to_move === g.color;
   $("turn-line").textContent = myTurn ? "Sizning navbatingiz" : "Raqib yurishi kutilmoqda";
@@ -1757,12 +1762,23 @@ async function friendAction(path, tgId) {
 // ---- chat ----
 function openChat(tgId) {
   S.chatWith = tgId;
+  S.chatGame = false;
   S.tab = "friends";
   refresh();
 }
 
 function closeChat() {
   S.chatWith = null;
+  S.chatGame = false;
+  refresh();
+}
+
+// O'yin davomida raqib bilan faqat matnli chat (rasm, video, ovoz yo'q)
+function openGameChat() {
+  const opp = S.state && S.state.game && S.state.game.opponent;
+  if (!opp || opp.tg_id <= 0) return;
+  S.chatWith = opp.tg_id;
+  S.chatGame = true;
   refresh();
 }
 
@@ -1772,6 +1788,10 @@ async function loadChat() {
   try { data = await api("/api/chat/" + S.chatWith); }
   catch (e) { toast(e.message); S.chatWith = null; return; }
   $("chat-title").textContent = data.friend.nick + (data.friend.last_seen ? " · " + ago(data.friend.last_seen) : "");
+  const textOnly = !!S.chatGame;
+  $("btn-attach").classList.toggle("hidden", textOnly);
+  $("btn-voice").classList.toggle("hidden", textOnly);
+  if (textOnly) $("attach-menu").classList.add("hidden");
   const list = $("chat-list");
   const atBottom = list.scrollTop + list.clientHeight >= list.scrollHeight - 40;
   list.innerHTML = "";
@@ -2203,6 +2223,7 @@ $("btn-cancel-search").onclick = async () => {
   catch (e) { toast(e.message); }
 };
 
+$("btn-game-chat").onclick = openGameChat;
 $("btn-resign").onclick = async () => {
   if (!confirm("Taslim bo'lasizmi?")) return;
   try {

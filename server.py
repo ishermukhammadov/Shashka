@@ -983,6 +983,16 @@ def _are_friends(a, b):
     return db.rel(a, b) == "friend"
 
 
+def _can_chat(tg_id, other):
+    """Friends may chat; so may two players in a live game with each other (text only, see chat_send_media)."""
+    if _are_friends(tg_id, other):
+        return True
+    if other <= 0:
+        return False
+    g = db.active_game(tg_id)
+    return bool(g) and g["status"] == "active" and other in (g["white"], g["black"]) and bot_color(g) is None
+
+
 async def chats(request):
     tg = request["tg"]["id"]
     if not db.get_user(tg):
@@ -993,7 +1003,7 @@ async def chats(request):
 async def chat_history(request):
     tg = request["tg"]["id"]
     other = int(request.match_info["tg_id"])
-    if not _are_friends(tg, other):
+    if not _can_chat(tg, other):
         return err("Faqat do'stlar bilan yozishish mumkin", 403)
     db.mark_read(tg, other, now())
     msgs = db.conversation(tg, other, 200)
@@ -1007,7 +1017,7 @@ async def chat_history(request):
 async def chat_send_text(request):
     tg = request["tg"]["id"]
     other = int(request.match_info["tg_id"])
-    if not _are_friends(tg, other):
+    if not _can_chat(tg, other):
         return err("Faqat do'stlar bilan yozishish mumkin", 403)
     try:
         text = str((await request.json())["body"]).strip()
