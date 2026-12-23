@@ -1062,6 +1062,13 @@ function computeFx(before, cur) {
   if (!dest && !captured.length) return null;
   return { dest, origin, captured };
 }
+function selectionFx() {
+  const f = el("div", "selfx");
+  f.appendChild(el("span", "ring"));
+  f.appendChild(el("span", "ring r2"));
+  for (const k of ["tl", "tr", "bl", "br"]) f.appendChild(el("span", "corner " + k));
+  return f;
+}
 function fxSquare(r, c) {
   return $("board").querySelector(`[data-r="${r}"][data-c="${c}"]`);
 }
