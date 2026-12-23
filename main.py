@@ -128,7 +128,7 @@ async def start(message: Message, command: CommandObject):
             db.save_pending_referral(user_id, inviter)
 
     keyboard = InlineKeyboardMarkup(
-        inline_keyboard=[[InlineKeyboardButton(text="O'ynash", web_app=WebAppInfo(url=WEBAPP_URL), style="primary")]]
+        inline_keyboard=[[InlineKeyboardButton(text="▶️ O'YINNI BOSHLASH", web_app=WebAppInfo(url=WEBAPP_URL), style="primary")]]
     )
     await message.answer_animation(FSInputFile(WELCOME_GIF_PATH), reply_markup=keyboard)
 
