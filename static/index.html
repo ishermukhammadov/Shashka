@@ -1111,6 +1111,7 @@ function jumpPath(origin, captured, dest) {
   return pts;
 }
 // Donani origin'dan dest'ga sakratib olib boradi; davomiyligini qaytaradi
+const JUMP_MS = 640;   // bitta sakrash davomiyligi (yutish)
 function glide(fx) {
   const board = $("board");
   const oSq = fxSquare(fx.origin[0], fx.origin[1]);
@@ -1135,7 +1136,7 @@ function glide(fx) {
   });
   board.appendChild(ghost);
   piece.style.opacity = "0";
-  const lift = fx.captured.length ? 30 : 8;
+  const lift = fx.captured.length ? 46 : 8;
   const frames = [{ offset: 0, transform: tr(base, 0, 1) }];
   for (let k = 1; k <= n; k++) {
     const a = pos(pts[k - 1]), b = pos(pts[k]);
@@ -1144,10 +1145,10 @@ function glide(fx) {
     frames.push({ offset: k / n, transform: tr(pos(pts[k]), 0, 1) });
   }
   const plain = fx.captured.length === 0;
-  const ms = plain ? 480 : 380 * n + 40;
+  const ms = plain ? 560 : JUMP_MS * n + 60;
   const anim = ghost.animate(frames, {
     duration: ms,
-    easing: plain ? "cubic-bezier(.3,.7,.2,1)" : "ease-in-out",
+    easing: plain ? "cubic-bezier(.3,.7,.2,1)" : "cubic-bezier(.45,0,.25,1)",
     fill: "forwards",
   });
   anim.onfinish = () => { ghost.remove(); piece.style.opacity = ""; };
@@ -1158,7 +1159,7 @@ function playFx(fx) {
   const total = hasGlide ? glide(fx) : 0;
   // yutilgan donalarda portlash: sakrash paytida
   const n = fx.captured.length;
-  fx.captured.forEach(([r, c], i) => setTimeout(() => burst(r, c), hasGlide ? 380 * (i + 1) - 120 : i * 180));
+  fx.captured.forEach(([r, c], i) => setTimeout(() => burst(r, c), hasGlide ? JUMP_MS * (i + 1) - 160 : i * 180));
   setTimeout(() => {
     if (!n) sfxMove();   // oddiy yurish: tosh joyiga tushganda
     if (fx.dest) {
@@ -1176,7 +1177,7 @@ function playFx(fx) {
     if (n === 1) banner("Nice");
     else if (n === 2) banner("Super");
     else if (n > 2) banner("Epic");
-  }, total || (n ? 380 * n : 0));
+  }, total || (n ? JUMP_MS * n : 0));
 }
 
 function countPieces(board) {
