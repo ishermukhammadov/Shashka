@@ -3,10 +3,10 @@ import asyncio
 import logging
 import os
 
-from aiogram import Bot, Dispatcher
+from aiogram import Bot, Dispatcher, F
 from aiogram.exceptions import TelegramRetryAfter
 from aiogram.filters import Command, CommandObject, CommandStart
-from aiogram.types import FSInputFile, InlineKeyboardButton, InlineKeyboardMarkup, Message, WebAppInfo
+from aiogram.types import CallbackQuery, FSInputFile, InlineKeyboardButton, InlineKeyboardMarkup, Message, WebAppInfo
 from aiohttp import web
 
 import db
@@ -54,8 +54,28 @@ async def broadcast(message: Message, bot: Bot):
     if src is None:
         await message.answer("Yuboriladigan xabarga reply qilib /broadcast yozing (matn, rasm, video, audio yoki fayl).")
         return
-    await message.answer(f"Yuborish boshlandi: {len(db.all_user_ids())} ta foydalanuvchi.")
-    asyncio.create_task(_broadcast(bot, message.from_user.id, src.chat.id, src.message_id))
+    # Avval oldindan ko'rish, keyin tasdiqlash. Tugma ma'lumotida manba xabar saqlanadi.
+    await bot.copy_message(chat_id=message.from_user.id, from_chat_id=src.chat.id, message_id=src.message_id)
+    total = len(db.all_user_ids())
+    keyboard = InlineKeyboardMarkup(inline_keyboard=[[
+        InlineKeyboardButton(text="✅ Yuborish", callback_data=f"bc:s:{src.chat.id}:{src.message_id}"),
+        InlineKeyboardButton(text="❌ Bekor qilish", callback_data="bc:c"),
+    ]])
+    await message.answer(f"Yuqoridagi xabar {total} ta foydalanuvchiga yuboriladi. Tasdiqlaysizmi?", reply_markup=keyboard)
+
+
+@dp.callback_query(F.data.startswith("bc:"))
+async def broadcast_confirm(callback: CallbackQuery, bot: Bot):
+    if callback.from_user.id not in ADMIN_IDS:
+        return await callback.answer()
+    parts = callback.data.split(":")
+    if parts[1] == "c":
+        await callback.message.edit_text("Bekor qilindi.")
+        return await callback.answer()
+    _, _, chat_id, msg_id = parts
+    await callback.message.edit_text("Yuborish boshlandi...")
+    await callback.answer()
+    asyncio.create_task(_broadcast(bot, callback.from_user.id, int(chat_id), int(msg_id)))
 
 
 @dp.message(CommandStart())
