@@ -22,18 +22,32 @@ LOGO_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "
 # Adminlar (vergul bilan ajratilgan Telegram ID lar). /broadcast faqat ularga ishlaydi.
 ADMIN_IDS = {int(x) for x in os.environ.get("ADMIN_IDS", "7909186685").split(",") if x.strip().isdigit()}
 BROADCAST_DELAY = 0.05  # sekundiga ~20 xabar, Telegram limitidan past
+BROADCAST_TTL = 24 * 3600  # xabar foydalanuvchilarda necha soniya turadi (1 kun)
 
 dp = Dispatcher()
+
+
+async def _expire(bot: Bot, sent):
+    """TTL dan keyin yuborilgan xabarlarni foydalanuvchilar chatidan o'chiradi."""
+    await asyncio.sleep(BROADCAST_TTL)
+    for uid, mid in sent:
+        try:
+            await bot.delete_message(chat_id=uid, message_id=mid)
+        except Exception as exc:  # foydalanuvchi o'zi o'chirgan yoki bloklagan bo'lishi mumkin
+            logging.info("expire %s/%s failed: %s", uid, mid, exc)
+        await asyncio.sleep(BROADCAST_DELAY)
 
 
 async def _broadcast(bot: Bot, admin_id: int, from_chat: int, msg_id: int):
     """Xabarni barcha foydalanuvchilarga nusxalaydi (matn, rasm, video, audio, fayl)."""
     ok = failed = 0
+    sent = []
     user_ids = db.all_user_ids()
     for uid in user_ids:
         for attempt in range(2):
             try:
-                await bot.copy_message(chat_id=uid, from_chat_id=from_chat, message_id=msg_id)
+                res = await bot.copy_message(chat_id=uid, from_chat_id=from_chat, message_id=msg_id)
+                sent.append((uid, res.message_id))
                 ok += 1
                 break
             except TelegramRetryAfter as e:
@@ -43,7 +57,12 @@ async def _broadcast(bot: Bot, admin_id: int, from_chat: int, msg_id: int):
                 failed += 1
                 break
         await asyncio.sleep(BROADCAST_DELAY)
-    await bot.send_message(admin_id, f"Yuborish tugadi. Jami: {len(user_ids)}, yetib bordi: {ok}, yetmadi: {failed}")
+    asyncio.create_task(_expire(bot, sent))
+    await bot.send_message(
+        admin_id,
+        f"Yuborish tugadi. Jami: {len(user_ids)}, yetib bordi: {ok}, yetmadi: {failed}. "
+        f"Xabar {BROADCAST_TTL // 3600} soatdan keyin avtomatik o'chadi.",
+    )
 
 
 @dp.message(Command("broadcast"))
