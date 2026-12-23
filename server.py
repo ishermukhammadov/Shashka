@@ -10,7 +10,7 @@ import random
 import re
 import time
 import uuid
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from urllib.parse import parse_qsl
 from zoneinfo import ZoneInfo
 
@@ -83,6 +83,13 @@ def bot_color(g):
 
 def today_str():
     return datetime.now(TZ).date().isoformat()
+
+
+def seconds_to_bonus_reset():
+    """Kunlik bonus yangilanishigacha qolgan soniya (Toshkent bo'yicha keyingi yarim tun)."""
+    t = datetime.now(TZ)
+    nxt = (t + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
+    return int((nxt - t).total_seconds())
 
 
 def err(msg, status=400):
@@ -334,6 +341,7 @@ async def get_state(request):
         "rank": db.rank(tg),
         "stakes": [{"stake": s, "unlocked": u["diamonds"] >= lock} for s, lock in STAKE_LOCK.items()],
         "daily_available": u["last_bonus_date"] != today_str(),
+        "bonus_reset_in": seconds_to_bonus_reset(),
         "unread": db.unread_total(tg),
         "incoming_requests": len(db.relations_of(tg, "in")),
         "owned": sorted(db.owned_items(tg) | shop.FREE_ITEMS),

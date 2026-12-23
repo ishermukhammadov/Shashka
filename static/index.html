@@ -83,6 +83,9 @@ nav .avi{overflow:hidden}
 .piece.dama::after{content:"♛";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(14px,4vw,24px);color:#d4af37;text-shadow:0 0 3px #000}
 .status{display:flex;justify-content:space-between;align-items:center;margin:6px 4px;font-size:14px;gap:8px}
 .hidden{display:none!important}
+.bonusrow{display:flex;align-items:center;gap:10px;margin-top:10px}
+.bonusrow button{flex:1;margin-top:0}
+.timer{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600;color:var(--accent);font-size:15px}
 .switch{position:relative;display:inline-block;width:54px;height:30px;margin:4px 0 14px}
 .switch input{opacity:0;width:0;height:0;margin:0;padding:0;position:absolute}
 .switch .track{position:absolute;inset:0;border-radius:999px;background:var(--line);border:1px solid var(--field-line);transition:background .25s}
@@ -150,7 +153,10 @@ nav .avi{width:26px;height:26px;border-radius:50%;background:var(--line);display
       <div class="muted">Olmos</div>
       <div class="big" id="balance">0 💎</div>
       <div class="muted" id="rank-line"></div>
-      <button id="btn-daily" style="margin-top:10px">Kunlik bonus (+10)</button>
+      <div class="bonusrow">
+        <button id="btn-daily">Kunlik bonus (+10)</button>
+        <span id="bonus-timer" class="timer hidden"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>00:00:00</span></span>
+      </div>
     </div>
     <div class="card">
       <button id="btn-play" style="font-size:18px;padding:16px;margin-bottom:12px">▶ O'ynash</button>
@@ -739,6 +745,9 @@ function renderHome() {
   const btn = $("btn-daily");
   btn.disabled = !st.daily_available;
   btn.textContent = st.daily_available ? "Kunlik bonus (+10)" : "Kunlik bonus olingan";
+  $("bonus-timer").classList.toggle("hidden", st.daily_available);
+  if (!st.daily_available && st.bonus_reset_in != null) S.bonusEnd = Date.now() + st.bonus_reset_in * 1000;
+  tickBonus();
   $("ref-link").value = st.bot_username ? `https://t.me/${st.bot_username}?start=ref_${st.me.tg_id}` : "";
 
   const box = $("stakes");
@@ -1437,6 +1446,20 @@ $("modal-profile").addEventListener("click", e => {
 
 refresh();
 setInterval(refresh, 2000);
+
+// Kunlik bonus taymeri: 23:59:59 dan 00:00:00 gacha kamayadi
+function fmtLeft(sec) {
+  const p = (n) => String(n).padStart(2, "0");
+  return p(Math.floor(sec / 3600)) + ":" + p(Math.floor(sec / 60) % 60) + ":" + p(sec % 60);
+}
+function tickBonus() {
+  const box = $("bonus-timer");
+  if (!box || box.classList.contains("hidden") || !S.bonusEnd) return;
+  const left = Math.max(0, Math.round((S.bonusEnd - Date.now()) / 1000));
+  box.querySelector("span").textContent = fmtLeft(left);
+  if (left === 0 && S.state && !S.state.daily_available) refresh();
+}
+setInterval(tickBonus, 1000);
 </script>
 </body>
 </html>
