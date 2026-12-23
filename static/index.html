@@ -500,7 +500,7 @@ const TEXTS = {
 "Taslim bo'ldingiz": "Вы сдались",
 "Ulanish uzildi, o'yin tugadi": "Соединение прервано, игра окончена",
 "Vaqt tugadi": "Время вышло",
-"Xush kelibsiz! +3000 💎": "Добро пожаловать! +3000 💎",
+"Xush kelibsiz! +100 💎": "Добро пожаловать! +100 💎",
 "YUTISH!": "ВЗЯТИЕ!",
 "Yurish qolmadi": "Ходов не осталось",
 "Yutqazdingiz": "Вы проиграли",
@@ -706,7 +706,7 @@ const TEXTS = {
 "Taslim bo'ldingiz": "You resigned",
 "Ulanish uzildi, o'yin tugadi": "Connection lost, game over",
 "Vaqt tugadi": "Time's up",
-"Xush kelibsiz! +3000 💎": "Welcome! +3000 💎",
+"Xush kelibsiz! +100 💎": "Welcome! +100 💎",
 "YUTISH!": "CAPTURE!",
 "Yurish qolmadi": "No moves left",
 "Yutqazdingiz": "You lost",
@@ -2175,7 +2175,7 @@ $("btn-register").onclick = async () => {
   };
   try {
     await api("/api/register", { method: "POST", body });
-    toast("Xush kelibsiz! +3000 💎");
+    toast("Xush kelibsiz! +100 💎");
     await refresh();
     openAvatarModal();
   } catch (e) { toast(e.message); }
