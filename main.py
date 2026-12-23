@@ -32,7 +32,7 @@ async def start(message: Message, command: CommandObject):
             db.save_pending_referral(user_id, inviter)
 
     keyboard = InlineKeyboardMarkup(
-        inline_keyboard=[[InlineKeyboardButton(text="O'ynash", web_app=WebAppInfo(url=WEBAPP_URL))]]
+        inline_keyboard=[[InlineKeyboardButton(text="O'ynash", web_app=WebAppInfo(url=WEBAPP_URL), style="primary")]]
     )
     await message.answer_photo(FSInputFile(LOGO_PATH), caption="Shashka o'yiniga xush kelibsiz!", reply_markup=keyboard)
 
