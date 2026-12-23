@@ -466,8 +466,8 @@ const TEXTS = {
 "🏆 Yutdingiz!": "🏆 Вы победили!",
 "15 ta yurish urishsiz, durang": "15 ходов без взятия, ничья",
 "💬 Chat": "💬 Чат",
-"📷 Rasm qo'yish": "📷 Поставить фото",
-"📷 Rasmni o'zgartirish": "📷 Сменить фото",
+"Rasm qo'yish": "Поставить фото",
+"Rasmni o'zgartirish": "Сменить фото",
 "🗑 Olib tashlash": "🗑 Удалить",
 "hozir onlayn": "в сети",
 "daqiqa oldin": "мин назад",
@@ -661,8 +661,8 @@ const TEXTS = {
 "🏆 Yutdingiz!": "🏆 You won!",
 "15 ta yurish urishsiz, durang": "15 moves without a capture, draw",
 "💬 Chat": "💬 Chat",
-"📷 Rasm qo'yish": "📷 Set photo",
-"📷 Rasmni o'zgartirish": "📷 Change photo",
+"Rasm qo'yish": "Set photo",
+"Rasmni o'zgartirish": "Change photo",
 "🗑 Olib tashlash": "🗑 Remove",
 "hozir onlayn": "online now",
 "daqiqa oldin": "min ago",
@@ -1636,7 +1636,9 @@ async function openProfile(tgId) {
 
   if (p.relation === "self") {
     const ab = el("div", "row");
-    const b1 = el("button", "secondary small", p.photo ? "📷 Rasmni o'zgartirish" : "📷 Rasm qo'yish");
+    const b1 = el("button", "secondary small", "");
+    b1.insertAdjacentHTML("afterbegin", '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>');
+    b1.append(p.photo ? "Rasmni o'zgartirish" : "Rasm qo'yish");
     b1.onclick = () => openAvatarModal(() => openProfile(tgId));
     ab.appendChild(b1);
     if (p.photo) {
