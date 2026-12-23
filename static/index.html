@@ -49,10 +49,10 @@ nav .avi{overflow:hidden}
 .toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 16px;border-radius:10px;z-index:20;max-width:90vw;text-align:center}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10;overflow:auto;padding:14px}
 .modal>.box{background:var(--bg);max-width:480px;margin:20px auto;border-radius:16px;padding:14px}
-.board{--light:#f0d9b5;--dark:#b58863;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);box-sizing:border-box;width:min(94vw,440px);height:min(94vw,440px);margin:8px auto;border:4px solid #5a3e2b;border-radius:4px;overflow:hidden;contain:layout paint size}
+.board{--light:#f0d9b5;--dark:#b58863;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);box-sizing:border-box;width:min(94vw,440px);height:min(94vw,440px);margin:12px auto 16px;border:10px solid #6b4423;border-radius:10px;overflow:hidden;contain:layout paint size;background:#5a3618;box-shadow:inset 0 2px 3px rgba(255,220,160,.35),inset 0 -3px 6px rgba(0,0,0,.45),0 14px 26px rgba(0,0,0,.55),0 0 0 2px #2b1a0c}
 .sq{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.sq.light{background:var(--light)}
-.sq.dark{background:var(--dark)}
+.sq.light{background:linear-gradient(160deg,rgba(255,255,255,.28),rgba(0,0,0,.05) 70%),var(--light);box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.sq.dark{background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(0,0,0,.22) 75%),var(--dark);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12),inset 0 2px 4px rgba(0,0,0,.18)}
 .sq.sel{box-shadow:inset 0 0 0 2px rgba(120,220,255,.85),inset 0 0 18px rgba(80,200,255,.45)}
 .selfx{position:absolute;inset:0;pointer-events:none;z-index:2}
 .selfx .ring{position:absolute;left:14%;top:14%;width:72%;height:72%;border-radius:50%;border:2px solid rgba(140,225,255,.95);box-shadow:0 0 10px rgba(80,200,255,.9),inset 0 0 8px rgba(80,200,255,.6);animation:ringpulse 1.6s ease-out infinite}
@@ -64,10 +64,9 @@ nav .avi{overflow:hidden}
 .selfx .corner.br{right:4%;bottom:4%;border-left:0;border-top:0}
 @keyframes ringpulse{0%{opacity:0;box-shadow:0 0 0 rgba(80,200,255,0)}30%{opacity:1}100%{opacity:0;box-shadow:0 0 18px rgba(80,200,255,.9)}}
 .sq.target::before{content:"";position:absolute;width:26%;height:26%;border-radius:50%;background:rgba(120,220,255,.85);box-shadow:0 0 8px #7fe0ff}
-.piece{width:76%;height:76%;border-radius:50%;position:relative;
-  box-shadow:0 5px 8px rgba(0,0,0,.5),inset 0 -5px 8px rgba(0,0,0,.35),inset 0 3px 5px rgba(255,255,255,.3);
-  border:2px solid rgba(0,0,0,.35)}
-.piece::before{content:"";position:absolute;inset:15%;border-radius:50%;border:2px solid rgba(255,255,255,.22);box-shadow:0 1px 0 rgba(0,0,0,.3)}
+.piece{width:76%;height:76%;border-radius:50%;position:relative;border:0;
+  box-shadow:0 1px 0 color-mix(in srgb,var(--pc,#888) 78%,#000),0 2px 0 color-mix(in srgb,var(--pc,#888) 62%,#000),0 3px 0 color-mix(in srgb,var(--pc,#888) 46%,#000),0 4px 0 color-mix(in srgb,var(--pc,#888) 32%,#000),0 8px 12px rgba(0,0,0,.45)}
+.piece::before{content:"";position:absolute;inset:16%;border-radius:50%;border:2px solid rgba(255,255,255,.28);box-shadow:inset 0 -1px 2px rgba(0,0,0,.35),0 1px 0 rgba(0,0,0,.12)}
 .piece.dama::before{border-color:rgba(212,175,55,.75)}
 #board .burst{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:visible}
 #board .burst b{position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle,rgba(255,220,120,.95),rgba(255,120,0,0) 70%);animation:flash .5s ease-out forwards}
@@ -1298,7 +1297,8 @@ function drawBoard(g) {
         const isWhite = piece.toLowerCase() === "w";
         const p = el("div", "piece" + (piece === piece.toUpperCase() ? " dama" : ""));
         const color = isWhite ? g.piece_colors.w : g.piece_colors.b;
-        p.style.background = `radial-gradient(circle at 35% 30%, rgba(255,255,255,.45), ${color} 60%)`;
+        p.style.background = `radial-gradient(circle at 35% 30%, rgba(255,255,255,.55), ${color} 62%)`;
+        p.style.setProperty("--pc", color);
         sq.appendChild(p);
       }
       sq.onclick = () => onSquare(g, r, c);
