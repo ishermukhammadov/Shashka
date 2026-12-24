@@ -268,7 +268,7 @@ nav .avi{width:26px;height:26px;border-radius:50%;background:var(--line);display
   <!-- Chat -->
   <section id="scr-chat" class="hidden">
     <div class="chat-head">
-      <button class="secondary auto small" id="btn-chat-back">← Orqaga</button>
+      <button class="secondary auto small" id="btn-chat-back">←</button>
       <div class="grow" id="chat-title" style="font-weight:600"></div>
     </div>
     <div class="tgchat">
@@ -457,7 +457,7 @@ const TEXTS = {
 "Yo'q": "Нет",
 "Yorug'": "Светлая",
 "Yuborilgan so'rovlar": "Отправленные запросы",
-"← Orqaga": "← Назад",
+"←": "←",
 "▶ O'ynash": "▶ Играть",
 "Rasm tanlash": "Выбрать фото",
 "Bot bilan o'ynash": "Играть с ботом",
@@ -663,7 +663,7 @@ const TEXTS = {
 "Yo'q": "No",
 "Yorug'": "Light",
 "Yuborilgan so'rovlar": "Sent requests",
-"← Orqaga": "← Back",
+"←": "←",
 "▶ O'ynash": "▶ Play",
 "Rasm tanlash": "Choose photo",
 "Bot bilan o'ynash": "Play vs bot",
@@ -1829,12 +1829,27 @@ async function loadChat() {
   let data;
   try { data = await api("/api/chat/" + S.chatWith); }
   catch (e) { toast(e.message); S.chatWith = null; return; }
-  $("chat-title").textContent = data.friend.nick + (data.friend.last_seen ? " · " + ago(data.friend.last_seen) : "");
+  // Sarlavhada raqib avatari (chess.com uslubi) + ism va oxirgi faollik
+  const title = $("chat-title");
+  title.innerHTML = "";
+  title.style.display = "flex";
+  title.style.alignItems = "center";
+  title.style.gap = "10px";
+  title.appendChild(avatarEl(data.friend, true));
+  const nameEl = el("span", "", data.friend.nick + (data.friend.last_seen ? " · " + ago(data.friend.last_seen) : ""));
+  nameEl.style.overflow = "hidden";
+  nameEl.style.textOverflow = "ellipsis";
+  nameEl.style.whiteSpace = "nowrap";
+  title.appendChild(nameEl);
   const textOnly = !!S.chatGame;
   $("btn-attach").classList.toggle("hidden", textOnly);
   $("btn-voice").classList.toggle("hidden", textOnly);
   if (textOnly) $("attach-menu").classList.add("hidden");
   const list = $("chat-list");
+  // Har 2 soniyada qayta chizmaslik: xabarlar o'zgarmagan bo'lsa, audio/video o'ynashda uzilmaydi
+  const sig = [S.chatWith, !!S.chatGame, ...data.messages.map(m => m.id + ":" + (m.read ? 1 : 0))].join("|");
+  if (sig === S.chatSig && list.childElementCount) return;
+  S.chatSig = sig;
   const atBottom = list.scrollTop + list.clientHeight >= list.scrollHeight - 40;
   list.innerHTML = "";
   for (const m of data.messages) {
