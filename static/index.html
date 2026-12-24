@@ -230,9 +230,11 @@ nav .avi{width:26px;height:26px;border-radius:50%;background:var(--line);display
     <div class="status"><span id="offline-line" class="muted"></span></div>
     <div class="board" id="board"></div>
     <div class="status">
-      <span id="turn-line"></span>
       <span class="game-actions">
         <button class="icon-btn hidden" id="btn-game-chat" aria-label="Chat"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg><span class="unread-dot" id="game-chat-dot"></span></button>
+        <span id="turn-line"></span>
+      </span>
+      <span class="game-actions">
         <button class="danger small" id="btn-resign">Taslim bo'lish</button>
       </span>
     </div>
@@ -509,7 +511,7 @@ const TEXTS = {
 "COMBO!": "КОМБО!",
 "🏆 Yutdingiz!": "🏆 Вы победили!",
 "15 ta yurish urishsiz, durang": "15 ходов без взятия, ничья",
-"💬 Chat": "💬 Чат",
+"Chat": "Чат",
 "Rasm qo'yish": "Поставить фото",
 "Rasmni o'zgartirish": "Сменить фото",
 "🗑 Olib tashlash": "🗑 Удалить",
@@ -715,7 +717,7 @@ const TEXTS = {
 "COMBO!": "COMBO!",
 "🏆 Yutdingiz!": "🏆 You won!",
 "15 ta yurish urishsiz, durang": "15 moves without a capture, draw",
-"💬 Chat": "💬 Chat",
+"Chat": "Chat",
 "Rasm qo'yish": "Set photo",
 "Rasmni o'zgartirish": "Change photo",
 "🗑 Olib tashlash": "🗑 Remove",
@@ -997,6 +999,37 @@ function showEndModal(n) {
   const c = makeModal("end-modal");
   c.appendChild(el("h2", "", NOTICE[n.kind] || ""));
   if (n.reason && NOTICE[n.reason]) c.appendChild(el("div", "muted", NOTICE[n.reason]));
+  // Do'st bo'lmagan raqibga do'stlik so'rovi (bot va do'st/blok holatida chiqmaydi)
+  if (n.opp_id && (n.friend_rel === "none" || n.friend_rel === "out" || n.friend_rel === "in")) {
+    const fb = el("button", "secondary", "");
+    fb.style.width = "100%";
+    fb.style.marginTop = "14px";
+    if (n.friend_rel === "none") {
+      fb.textContent = "Do'st so'rovi yuborish";
+      fb.onclick = async () => {
+        try {
+          await api("/api/friends/request", { method: "POST", body: { tg_id: n.opp_id } });
+          fb.textContent = "So'rov yuborilgan";
+          fb.disabled = true;
+          toast("So'rov yuborildi");
+        } catch (e) { toast(e.message); }
+      };
+    } else if (n.friend_rel === "out") {
+      fb.textContent = "So'rov yuborilgan";
+      fb.disabled = true;
+    } else {
+      fb.textContent = "So'rovni qabul qilish";
+      fb.onclick = async () => {
+        try {
+          await api("/api/friends/accept", { method: "POST", body: { tg_id: n.opp_id } });
+          fb.textContent = "Do'st qo'shildi";
+          fb.disabled = true;
+          toast("Do'st qo'shildi");
+        } catch (e) { toast(e.message); }
+      };
+    }
+    c.appendChild(fb);
+  }
   const row = el("div", "");
   row.style.display = "flex";
   row.style.gap = "8px";
@@ -1975,7 +2008,7 @@ async function openProfile(tgId) {
     b.onclick = () => friendAction("/api/friends/accept", tgId);
     actions.appendChild(b);
   } else if (p.relation === "friend") {
-    const chat = el("button", "", "💬 Chat");
+    const chat = el("button", "", "Chat");
     chat.onclick = () => { $("modal-profile").classList.add("hidden"); S.profileId = null; openChat(tgId); };
     const rm = el("button", "secondary", "Do'stlikni bekor qilish");
     rm.style.marginTop = "8px";

@@ -217,9 +217,15 @@ def result_notice(g, tg_id, reason):
         kind = "win"
     else:
         kind = "loss"
+    opp = g["black"] if g["white"] == tg_id else g["white"]
+    is_bot = bot_color(g) is not None
+    # Raqib bilan do'stlik holati (bot bo'lsa yoki o'zi bo'lsa — yo'q)
+    friend_rel = None if (is_bot or opp <= 0) else (db.rel(tg_id, opp) or "none")
     return {
         "kind": kind, "reason": reason,
-        "game_id": g["id"], "stake": g["stake"], "bot": bot_color(g) is not None,
+        "game_id": g["id"], "stake": g["stake"], "bot": is_bot,
+        "opp_id": None if friend_rel is None else opp,
+        "friend_rel": friend_rel,
     }
 
 
